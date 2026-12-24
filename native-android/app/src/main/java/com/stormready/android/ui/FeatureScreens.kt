@@ -1,6 +1,7 @@
 package com.stormready.android.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -24,8 +24,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.res.painterResource
+import com.stormready.android.R
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -86,8 +94,9 @@ private fun suggested(item: KitItem, plan: Plan): Int = when {
 @Composable
 fun KitInventoryScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, back: () -> Unit) {
   var filter by rememberSaveable { mutableStateOf("All") }
+  var filterExpanded by rememberSaveable { mutableStateOf(false) }
   val groups = listOf("All", "Water & food", "Health", "Power & light", "Documents", "People", "Comfort")
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("EMERGENCY KIT", "What you own", "Personal quantities are estimates based on your household size and supply days.")
       PlanCard {
@@ -99,18 +108,27 @@ fun KitInventoryScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifie
         CoverageLine("Drinking water", waterHave, waterNeeded, "gal")
         CoverageLine("Shelf-stable food", foodHave, foodNeeded, "person-days")
       }
-      PlanCard {
-        Eyebrow("KIT REVIEW")
-        Text(if (plan.lastKitReview == 0L) "No review recorded yet" else "Last reviewed ${relativeDate(plan.lastKitReview)}", color = Ink, fontSize = 14.sp)
-        Text("A review stamps today as the date you checked your supplies.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-        CompactButton("I reviewed my kit today") { model.markKitReviewed() }
-      }
       Eyebrow("SUPPLIES")
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        groups.take(4).forEach { category -> FilterChip(category, filter == category) { filter = category } }
-      }
-      Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        groups.drop(4).forEach { category -> FilterChip(category, filter == category) { filter = category } }
+      Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
+        OutlinedButton(
+          onClick = { filterExpanded = true },
+          modifier = Modifier.fillMaxWidth().height(48.dp),
+          contentPadding = PaddingValues(horizontal = 14.dp),
+        ) {
+          Text(filter, modifier = Modifier.weight(1f), color = Ink, fontSize = 13.sp)
+          Text("▾", color = Muted, fontSize = 16.sp)
+        }
+        DropdownMenu(
+          expanded = filterExpanded,
+          onDismissRequest = { filterExpanded = false },
+        ) {
+          groups.forEach { category ->
+            DropdownMenuItem(
+              text = { Text(category) },
+              onClick = { filter = category; filterExpanded = false },
+            )
+          }
+        }
       }
     }
     items(kitItems.filter { filter == "All" || filter == it.category }, key = KitItem::id) { item ->
@@ -153,24 +171,25 @@ fun KitInventoryScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifie
 
 @Composable
 fun GoBagsScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, back: () -> Unit) {
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("GO-BAGS", "Grab-and-go bags", "One bag per person is a useful start. Items reference your emergency kit list.")
       PlanCard {
         Eyebrow("ADD A BAG")
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-          TemplateButton("Personal") { model.addBag("personal") }
-          TemplateButton("Vehicle") { model.addBag("vehicle") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          TemplateButton("Personal", Modifier.weight(1f)) { model.addBag("personal") }
+          TemplateButton("Vehicle", Modifier.weight(1f)) { model.addBag("vehicle") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-          TemplateButton("Work") { model.addBag("work") }
-          TemplateButton("Kids") { model.addBag("kids") }
-          TemplateButton("Home") { model.addBag("home") }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          TemplateButton("Work", Modifier.weight(1f)) { model.addBag("work") }
+          TemplateButton("Kids", Modifier.weight(1f)) { model.addBag("kids") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-          TemplateButton("Custom") { model.addBag("custom") }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          TemplateButton("Home", Modifier.weight(1f)) { model.addBag("home") }
+          TemplateButton("Custom", Modifier.weight(1f)) { model.addBag("custom") }
         }
-        TextButton(onClick = { repeat(plan.people.coerceIn(0, 20)) { model.addBag("personal") } }) { Text("Suggest one personal bag per household member", color = Ink, fontSize = 12.sp) }
       }
       if (plan.goBags.isEmpty()) PlanCard {
         Text("No go-bags yet", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -222,7 +241,7 @@ fun MedicalScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = M
   var showContact by rememberSaveable { mutableStateOf(false) }
   var allergies by rememberSaveable(plan.medical.allergies) { mutableStateOf(plan.medical.allergies) }
   var notes by rememberSaveable(plan.medical.notes) { mutableStateOf(plan.medical.notes) }
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("MEDICAL", "Medical needs", "Record household details to share with a substitute caregiver or clinician.")
       PlanCard {
@@ -282,7 +301,7 @@ fun MedicalScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = M
 fun CommunicationScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, back: () -> Unit) {
   val comm = plan.communication
   var showContact by rememberSaveable { mutableStateOf(false) }
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("PEOPLE & CONTACTS", "Communication plan", "Agree on contacts and a routine before networks become unreliable.")
       PlanCard {
@@ -347,13 +366,29 @@ fun DrillsScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Mo
     "medical" to ("Medical needs at home" to listOf("Which medication or device is essential?", "What backup power or cold storage is needed?", "Who is the substitute caregiver contact?")),
   )
   if (selected == null) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
       item { FeatureHeader("PRACTICE", "Preparedness drills", "Walk through a short scenario together. There is no score and you can skip any question.") }
       items(scenarios, key = { it.first }) { scenario ->
         PlanCard {
-          Text(scenario.second.first, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-          Text("${scenario.second.second.size} questions · about 10 minutes", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-          CompactButton("Start practice") { selected = scenario.first }
+          Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(scenario.second.first, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Button(
+              onClick = { selected = scenario.first },
+              modifier = Modifier.size(48.dp).semantics { contentDescription = "Play: ${scenario.second.first}" },
+              shape = RoundedCornerShape(10.dp),
+              contentPadding = PaddingValues(0.dp),
+              colors = ButtonDefaults.buttonColors(
+                containerColor = if (MaterialTheme.colorScheme.background.red < 0.2f) MaterialTheme.colorScheme.primary else Ink,
+                contentColor = if (MaterialTheme.colorScheme.background.red < 0.2f) MaterialTheme.colorScheme.onPrimary else Color.White,
+              ),
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.ic_play_button),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+              )
+            }
+          }
         }
       }
       item {
@@ -407,7 +442,7 @@ fun DrillsScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Mo
 @Composable
 fun ReadinessScreen(plan: Plan, modifier: Modifier = Modifier, back: () -> Unit) {
   val summary = readinessSummary(plan)
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("READINESS", "Where you stand", "A planning summary of information and practice recorded in your plan. It is not a risk prediction.")
       PlanCard {
@@ -449,7 +484,7 @@ fun ReadinessScreen(plan: Plan, modifier: Modifier = Modifier, back: () -> Unit)
 @Composable
 private fun LegacyPowerScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier) {
   var showDevice by rememberSaveable { mutableStateOf(false) }
-  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 24.dp)) {
     item {
       FeatureHeader("POWER & MEDICAL", "Plan for outages", "Record backup runtime for essential equipment and keep the plan with your household.")
       PlanCard {
@@ -562,28 +597,18 @@ private fun CompactButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-  val dark = MaterialTheme.colorScheme.background.red < 0.2f
-  val background = when {
-    selected && dark -> MaterialTheme.colorScheme.primary
-    selected -> Ink
-    dark -> MaterialTheme.colorScheme.surfaceVariant
-    else -> Color.White
-  }
-  val foreground = when {
-    selected && dark -> MaterialTheme.colorScheme.onPrimary
-    selected -> Color.White
-    else -> Ink
-  }
-  TextButton(onClick = onClick, modifier = Modifier.background(background, RoundedCornerShape(9.dp)), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
-    Text(label, color = foreground, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-  }
-}
-
-@Composable
-private fun TemplateButton(label: String, onClick: () -> Unit) {
-  TextButton(onClick = onClick, modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
-    Text(label, color = Ink, fontSize = 11.sp)
+private fun TemplateButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+  Button(
+    onClick = onClick,
+    modifier = modifier.fillMaxWidth().height(52.dp),
+    shape = RoundedCornerShape(12.dp),
+    contentPadding = PaddingValues(horizontal = 12.dp),
+    colors = ButtonDefaults.buttonColors(
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = Ink,
+    ),
+  ) {
+    Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
   }
 }
 

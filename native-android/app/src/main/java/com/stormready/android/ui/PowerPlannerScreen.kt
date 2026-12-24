@@ -81,7 +81,7 @@ fun PowerScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Mod
       }
       if (selected != null) SecondaryAction(s.t("All plans", "Todos los planes"), false) { selectedId = null }
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 112.dp)) {
       if (selected == null) {
         item {
           AppCard {

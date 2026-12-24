@@ -1,4 +1,4 @@
-# StormReady Native Android 1.0.0-alpha.1
+# StormReady Native Android 1.0.0-alpha.2
 
 This is the first alpha preview of StormReady's native Android app, built with Kotlin and Jetpack Compose. It is a separate Android implementation from the Expo app.
 
@@ -9,6 +9,13 @@ This is the first alpha preview of StormReady's native Android app, built with K
 - Offline map browsing and saved-area routing, shelter lookup, alert lookup, and evacuation-zone guidance.
 - Dark and light themes, English and Spanish copy, local reminders, JSON plan transfer, and QR transfer.
 - A floating, icon-only toolbar with a scrub label above the bar.
+
+## Changes since 1.0.0-alpha.1
+
+- Drills page: removed the duration/question-count subtext from drill cards.
+- Drills page: each drill card now has a rounded-square play button (using the svgicons.com “Button Play Remix” icon) next to the scenario title; the full-width “Start practice” button was removed.
+- Drills page: fixed a crash that occurred when opening the Drills page (invalid vector drawable for the play icon was replaced with a valid Android vector resource).
+- Toolbar: replaced an unused `BoxWithConstraints` scope with a plain `Box` to clear a lint error.
 
 ## Alpha notes
 

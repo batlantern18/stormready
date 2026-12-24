@@ -46,4 +46,6 @@ Implemented natively:
 
 The supply recommendations are currently a small native catalog with household-size estimates; they do not yet reproduce the full Expo catalog and calculation rules. The readiness summary includes weighted factors, expiry status, age-aware zones, bands, reasons, and top gaps, but remains an adaptation because the native plan does not capture all Expo household personalization fields or verified-zone provenance. Many feature flows have English and Spanish copy, but the full app is not yet translated.
 
+The Prepare, Map, and Updates toolbar icons use the MIT-licensed HeroIcons v1 Outline set via [svgicons.com](https://svgicons.com/icon-set/heroicons-outline-svg-icons): [clipboard-check](https://svgicons.com/icon/76822/clipboard-check), [location-marker](https://svgicons.com/icon/76945/location-marker), and [bell-alert](https://svgicons.com/icon/76773/bell-alert).
+
 Remaining map limitations: only one saved area is managed at a time, and saved maps do not include live traffic or road closures. Automatic route progress requires a foreground GPS fix. Address geocoding and downloading new map areas need a connection; already saved tiles, destinations, and road routing work offline. The full locale/country-aware translation set and Expo-compatible transfer format remain to port.

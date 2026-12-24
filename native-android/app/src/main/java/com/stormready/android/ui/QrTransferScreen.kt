@@ -141,7 +141,7 @@ private fun SendQrPanel(plan: Plan, s: Strings) {
     }
   }
 
-  LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
+  LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
     item {
       AppCard {
         if (error.isNotBlank()) Text(error, color = Danger, fontSize = 12.sp)
@@ -302,7 +302,7 @@ private fun ReceiveQrPanel(plan: Plan, model: StormReadyViewModel, s: Strings) {
     }
   }
 
-  LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
+  LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
     item {
       AppCard {
         if (hasCamera) {

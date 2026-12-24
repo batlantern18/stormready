@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +52,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -77,6 +80,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stormready.android.R
 import com.stormready.android.data.Plan
 import com.stormready.android.data.PlanTask
 import com.stormready.android.data.MedicalPlan
@@ -221,22 +226,27 @@ fun StormReadyApp(model: StormReadyViewModel, onFirstUsableFrame: () -> Unit) {
           !ui.plan.onboarded -> Onboarding(ui.plan, model)
           else -> Scaffold(
             containerColor = Paper,
-            bottomBar = { if (selected.main) BottomTabs(selected) { selected = it } },
+            bottomBar = { if (selected.main) BottomTabs(selected, ui.plan.darkTheme) { selected = it } },
           ) { insets ->
+            val pageInsets = Modifier.padding(
+              start = insets.calculateStartPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+              top = insets.calculateTopPadding(),
+              end = insets.calculateEndPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+            )
             when (selected) {
-              Destination.Home -> HomeScreen(ui.plan, Modifier.padding(insets)) { selected = it }
-              Destination.Prepare -> PrepareScreen(ui.plan, model, Modifier.padding(insets)) { selected = it }
-              Destination.Map -> MapScreen(ui.plan, model, Modifier.padding(insets))
-              Destination.Updates -> UpdatesScreen(ui.plan, model, Modifier.padding(insets))
-              Destination.Power -> PowerScreen(ui.plan, model, Modifier.padding(insets))
-              Destination.Settings -> SettingsScreen(ui.plan, model, Modifier.padding(insets)) { selected = it }
-              Destination.Kit -> KitInventoryScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.GoBags -> GoBagsScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.Medical -> MedicalScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.Communication -> CommunicationScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.Drills -> DrillsScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.Readiness -> ReadinessScreen(ui.plan, Modifier.padding(insets)) { selected = Destination.Prepare }
-              Destination.Qr -> QrTransferScreen(ui.plan, model, Modifier.padding(insets))
+              Destination.Home -> HomeScreen(ui.plan, pageInsets) { selected = it }
+              Destination.Prepare -> PrepareScreen(ui.plan, model, pageInsets) { selected = it }
+              Destination.Map -> MapScreen(ui.plan, model, pageInsets)
+              Destination.Updates -> UpdatesScreen(ui.plan, model, pageInsets)
+              Destination.Power -> PowerScreen(ui.plan, model, pageInsets)
+              Destination.Settings -> SettingsScreen(ui.plan, model, pageInsets) { selected = it }
+              Destination.Kit -> KitInventoryScreen(ui.plan, model, pageInsets) { selected = Destination.Prepare }
+              Destination.GoBags -> GoBagsScreen(ui.plan, model, pageInsets) { selected = Destination.Prepare }
+              Destination.Medical -> MedicalScreen(ui.plan, model, pageInsets) { selected = Destination.Prepare }
+              Destination.Communication -> CommunicationScreen(ui.plan, model, pageInsets) { selected = Destination.Prepare }
+              Destination.Drills -> DrillsScreen(ui.plan, model, pageInsets) { selected = Destination.Prepare }
+              Destination.Readiness -> ReadinessScreen(ui.plan, pageInsets) { selected = Destination.Prepare }
+              Destination.Qr -> QrTransferScreen(ui.plan, model, pageInsets)
             }
           }
         }
@@ -259,7 +269,7 @@ private fun StartupShell() {
 }
 
 @Composable
-private fun BottomTabs(selected: Destination, onSelected: (Destination) -> Unit) {
+private fun BottomTabs(selected: Destination, darkTheme: Boolean, onSelected: (Destination) -> Unit) {
   val strings = LocalStrings.current
   val density = LocalDensity.current
   val destinations = remember { Destination.entries.filter(Destination::main) }
@@ -294,7 +304,7 @@ private fun BottomTabs(selected: Destination, onSelected: (Destination) -> Unit)
       val itemWidthPx = with(density) { itemWidth.toPx() }.coerceAtLeast(1f)
       fun indexAt(x: Float) = (x / itemWidthPx).toInt().coerceIn(destinations.indices)
 
-      BoxWithConstraints(
+      Box(
         modifier = Modifier.fillMaxWidth().height(48.dp)
           .pointerInput(itemWidthPx, destinations.size) {
             detectHorizontalDragGestures(
@@ -350,7 +360,22 @@ private fun BottomTabs(selected: Destination, onSelected: (Destination) -> Unit)
                   modifier = Modifier.size(width = 56.dp, height = 32.dp),
                   contentAlignment = Alignment.Center,
                 ) {
-                  Text(destination.mark, color = if (isVisuallyActive) Ink else Muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                  val iconResource = when (destination) {
+                    Destination.Prepare -> R.drawable.ic_plan_check
+                    Destination.Map -> R.drawable.ic_map_marker
+                    Destination.Updates -> R.drawable.ic_updates_alert
+                    else -> null
+                  }
+                  if (iconResource != null) {
+                    Icon(
+                      painter = painterResource(iconResource),
+                      contentDescription = null,
+                      modifier = Modifier.size(24.dp),
+                      tint = if (isVisuallyActive) Ink else Muted,
+                    )
+                  } else {
+                    Text(destination.mark, color = if (isVisuallyActive) Ink else Muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                  }
                 }
               }
             }
@@ -362,12 +387,13 @@ private fun BottomTabs(selected: Destination, onSelected: (Destination) -> Unit)
         label = destinations.getOrNull(activeIndex)?.localizedLabel(strings).orEmpty(),
         width = tooltipWidth,
         x = tooltipX,
+        darkTheme = darkTheme,
       )
   }
 }
 
 @Composable
-private fun ScrubTooltip(visible: Boolean, label: String, width: androidx.compose.ui.unit.Dp, x: androidx.compose.ui.unit.Dp) {
+private fun ScrubTooltip(visible: Boolean, label: String, width: androidx.compose.ui.unit.Dp, x: androidx.compose.ui.unit.Dp, darkTheme: Boolean) {
   Box(Modifier.fillMaxSize()) {
     Box(
       modifier = Modifier.offset(x = x, y = 0.dp).size(width = width, height = 26.dp),
@@ -382,10 +408,10 @@ private fun ScrubTooltip(visible: Boolean, label: String, width: androidx.compos
         Box(
           modifier = Modifier.fillMaxSize()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFF5F5F5)),
+            .background(if (darkTheme) Color(0xFF242424) else Color.Black),
           contentAlignment = Alignment.Center,
         ) {
-          Text(label, color = Color(0xFF101010), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+          Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
       }
     }
@@ -397,7 +423,7 @@ private fun HomeScreen(plan: Plan, modifier: Modifier = Modifier, open: (Destina
   val s = LocalStrings.current
   val done = plan.tasks.count(PlanTask::done)
   val percent = (done * 100 / plan.tasks.size.coerceAtLeast(1))
-  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 112.dp)) {
     item {
       Eyebrow(s.t("STORMREADY · HOUSEHOLD PLAN", "STORMREADY · PLAN FAMILIAR"))
       Text(s.t("Ready for what comes.", "Prepárate para lo que venga."), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink, lineHeight = 35.sp)
@@ -436,7 +462,7 @@ private fun HomeScreen(plan: Plan, modifier: Modifier = Modifier, open: (Destina
 @Composable
 private fun PrepareScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, open: (Destination) -> Unit) {
   val s = LocalStrings.current
-  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 24.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 112.dp)) {
     item {
       Eyebrow(s.t("PREPARE", "PREPARACIÓN"))
       Text(s.t("The household plan", "El plan del hogar"), color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
@@ -468,11 +494,8 @@ private fun PrepareScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
         FeatureLink(s.t("Preparedness drills", "Prácticas de preparación"), s.t("Practise your household response", "Practica la respuesta de tu hogar")) { open(Destination.Drills) }
         FeatureLink(s.t("Readiness summary", "Resumen de preparación"), s.t("See the plan’s strengths and gaps", "Revisa avances y aspectos pendientes")) { open(Destination.Readiness) }
       }
-      AppCard {
-        Eyebrow(s.t("PREPARATION CHECKLIST", "LISTA DE PREPARACIÓN"))
-        Text(s.t("Tap any item to update its status.", "Toca un elemento para actualizar su estado."), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
-      }
     }
+    item { Spacer(Modifier.height(8.dp)) }
     items(plan.tasks, key = PlanTask::id) { task -> TaskRow(task, s) { model.toggleTask(task.id) } }
   }
 }
@@ -650,7 +673,7 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
     }
   }
   val snapshot = plan.alertSnapshot
-  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 112.dp)) {
     item {
       Eyebrow("WEATHER & SAFETY")
       Text("Know what’s happening nearby.", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -675,6 +698,7 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
             }
           }
         }
+        Spacer(Modifier.height(8.dp))
         SecondaryAction(s.t("Check near my location", "Consultar cerca de mí"), selected = false) {
           if (!checking) {
             if (LocationHelper.hasPermission(context)) {
@@ -964,7 +988,7 @@ private fun SmallCounterButton(label: String, enabled: Boolean, onClick: () -> U
 
 @Composable
 internal fun InformationScreen(modifier: Modifier, eyebrow: String, title: String, content: @Composable ColumnScope.() -> Unit) {
-  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 112.dp)) {
     item {
       Eyebrow(eyebrow)
       Text(title, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
@@ -1020,6 +1044,6 @@ internal fun SecondaryAction(label: String, selected: Boolean, onClick: () -> Un
   }
   TextButton(
     onClick = onClick,
-    modifier = Modifier.background(background, RoundedCornerShape(10.dp)),
+    modifier = Modifier.padding(vertical = 3.dp).background(background, RoundedCornerShape(10.dp)),
   ) { Text(label, color = foreground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 }

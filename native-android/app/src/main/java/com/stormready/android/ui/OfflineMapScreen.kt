@@ -471,7 +471,7 @@ fun MapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modif
 
     LazyColumn(
       modifier = Modifier.weight(0.62f).fillMaxWidth(),
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 22.dp),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 112.dp),
     ) {
       item {
         if (status.isNotBlank()) Text(status, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
@@ -500,6 +500,7 @@ fun MapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modif
                 }
               }
             }
+            Spacer(Modifier.height(8.dp))
             SecondaryAction(s.t("Download current map center", "Descargar centro del mapa"), false) {
               saveArea(center, s.t("Custom area", "Área personalizada"))
             }
