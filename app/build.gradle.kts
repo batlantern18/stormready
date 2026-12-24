@@ -12,9 +12,27 @@ android {
     applicationId = "com.stormready.android"
     minSdk = 26
     targetSdk = 36
-    versionCode = 2
-    versionName = "1.0.0-alpha.2"
-    ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86") }
+    versionCode = 3
+    versionName = "1.3.0"
+    ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64") }
+  }
+  signingConfigs {
+    getByName("debug") {
+      storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+    }
+  }
+  buildTypes {
+    release {
+      signingConfig = signingConfigs.getByName("debug")
+    }
+  }
+  splits {
+    abi {
+      isEnable = true
+      reset()
+      include("armeabi-v7a", "arm64-v8a", "x86_64")
+      isUniversalApk = true
+    }
   }
   buildFeatures { compose = true }
   compileOptions {
