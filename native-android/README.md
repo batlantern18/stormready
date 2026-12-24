@@ -8,6 +8,16 @@ Native Android application written in Kotlin and Jetpack Compose. The Expo app a
 ./gradlew :app:installDebug
 ```
 
+## Tests
+
+Unit tests for the pure Kotlin logic run on the JVM:
+
+```sh
+./gradlew :app:testDebugUnitTest
+```
+
+They cover the power calculator, readiness summary, QR plan transfer, plan model defaults and serialization, zone provider registry, bilingual strings, and the offline road graph indexing helpers.
+
 ## Responsiveness choices
 
 - Compose draws a small startup shell immediately while DataStore restores the plan asynchronously.

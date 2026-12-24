@@ -8,24 +8,31 @@ Use `bunx` instead of `npx` if `bun.lock` is present. Always use `npx expo insta
 npx expo start              # dev server
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
-npm test                    # Jest suite
 npx expo-doctor             # diagnose dependency/config issues
 npx expo install --fix      # fix incompatible package versions
+```
+
+For the native Android app in `native-android/`:
+
+```bash
+cd native-android
+./gradlew :app:testDebugUnitTest   # unit tests (JVM)
+./gradlew :app:assembleDebug       # debug APK
 ```
 
 Run lint and typecheck before declaring any task done.
 
 ## Expo APIs
 
-Check the `expo` major version in `package.json` before touching Expo, EAS, or React Native APIs. Fetch matching versioned docs at `https://docs.expo.dev/versions/v<major>.0.0/` and `https://docs.expo.dev/llms.txt`; do not answer from memory.
+Check the `expo` major version in `package.json` before touching Expo or React Native APIs. Fetch matching versioned docs at `https://docs.expo.dev/versions/v<major>.0.0/` and `https://docs.expo.dev/llms.txt`; do not answer from memory.
 
 ## Navigation & routing
 
 Use **Expo Router**. Routes live in `src/app/`; `_layout.tsx` files define navigators. Keep components, hooks, and utils outside `src/app/`. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`. Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Building the native Android app
 
-Use EAS for cloud builds, signing, submission, and OTA updates: `npx eas-cli@latest build|submit|update` (`bunx eas-cli` in Bun projects). Docs: https://docs.expo.dev/eas/index.md
+The native Android app is a Kotlin/Gradle project in `native-android/`. Build it with `./gradlew` from that directory (or `npx gradle` from the repo root). GitHub Actions run the unit tests and debug build on pushes and pull requests (`.github/workflows/android-ci.yml`), and build a release APK on `v*` tags (`.github/workflows/android-release.yml`).
 
 ## Rules
 

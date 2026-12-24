@@ -24,36 +24,30 @@ Six tabs — **Home**, **Prepare**, **Map**, **Updates**, **Power**, **Settings*
 
 ## Run and build
 
-Run the existing Expo app with `npm install` && `npm start`. MapLibre ships native code, so use an Android development build (`npm run android`) or an installed development client; Expo Go does not include the map module. Address search and new map downloads need an internet connection.
+The Android-only Kotlin implementation is in [`native-android/`](native-android/README.md). From `native-android/`, build and install the Kotlin app with `./gradlew :app:installDebug`, run the unit tests with `./gradlew :app:testDebugUnitTest`, and build an APK with `./gradlew :app:assembleDebug`.
 
-From `native-android/`, build and install the Kotlin app with `./gradlew :app:installDebug`.
+The Expo source remains in the repository as the feature and data migration reference while native parity is completed. Run it with `npm install` && `npm start`. MapLibre ships native code, so use an Android development build (`npm run android`) or an installed development client; Expo Go does not include the map module.
 
-The existing Expo app can still be built through EAS as described below.
-
-The EAS `preview` profile produces an APK rather than an app bundle. After signing in to Expo, run `cd scripts && ./build-apk.sh` (or `npx eas-cli@latest build --platform android --profile preview`). Cloud builds need an Expo account and network access; for a local Gradle build, install Android Studio and the Android SDK and run `npx expo run:android`. `android/` is generated, so never edit it by hand.
+GitHub Actions build the native app: [`android-ci.yml`](.github/workflows/android-ci.yml) runs the Gradle unit tests and debug build on pushes and pull requests; [`android-release.yml`](.github/workflows/android-release.yml) builds a release APK on `v*` tags.
 
 ## Quality checks
+
+For the native app:
+
+```sh
+cd native-android
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
+
+For the Expo source:
 
 ```sh
 npm run lint
 npm run typecheck
-npm test
-npm run test:coverage
-npm run doctor
 ```
 
-CI runs the same gates. Coverage floors are in `package.json` under `jest.coverageThreshold`. `jest.setup.js` blocks `fetch` globally, so mock it in tests that need a response. Location, maps, notifications, QR scanning, and file import/export still need a manual pass on a physical device.
-
-## Over-the-air updates
-
-`preview` and `production` build profiles use matching EAS Update channels:
-
-```sh
-npx eas-cli@latest update --channel preview --message "Describe the change"
-npx eas-cli@latest update --channel production --message "Describe the change"
-```
-
-OTA updates cannot add native modules or change native configuration. Confirm the installed build's `runtimeVersion` matches before publishing.
+Location, maps, notifications, QR scanning, and file import/export still need a manual pass on a physical device.
 
 ## Scope and data
 

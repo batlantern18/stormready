@@ -56,9 +56,9 @@ Guidance projects the GPS position onto the nearest route segment; exceeding **9
 `src/net/http.ts` provides `httpFetch` / `httpJson` with timeouts, backoff retries, an identifying `User-Agent`, and typed `HttpError`s. Response bodies are read as capped streams rather than buffered whole: Overpass sends chunked answers without `content-length`, and buffering them once caused native `OutOfMemoryError`s on Android.
 
 - Location permission is requested **only after an explicit location action**, never at startup; a denial degrades to an inline message.
-- Only use React Native's supported `accessibilityRole` values. `accessibilityRole="status"` crashes Android Fabric mounts; use `"text"` with `accessibilityLiveRegion="polite"`. `__tests__/accessibility-roles.test.ts` guards against regressions.
+- Only use React Native's supported `accessibilityRole` values. `accessibilityRole="status"` crashes Android Fabric mounts; use `"text"` with `accessibilityLiveRegion="polite"`. (The Expo Jest suite was removed; the native app has Gradle unit tests in `native-android/app/src/test/`.)
 - Web has no offline maps or routing; `map.tsx` re-exports `map.web.tsx`.
 
 ## Limits
 
-One saved area at a time; no marker clustering; iOS configuration exists but is unverified; the map screen itself has no Jest mock, so tests cover the pure routing, download, search, zone, and accessibility-role logic in `__tests__/`.
+One saved area at a time; no marker clustering; iOS configuration exists but is unverified; the map screen itself has no Jest mock. The pure routing, download, search, zone, and graph indexing logic is covered by the Gradle unit tests in `native-android/app/src/test/`.

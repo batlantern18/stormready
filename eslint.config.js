@@ -7,14 +7,4 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*', '.expo-export-check/**'],
   },
-  {
-    // The Jest setup file runs outside the app bundle and uses Jest globals.
-    files: ['jest.setup.js'],
-    languageOptions: {
-      globals: { jest: 'readonly' },
-    },
-    rules: {
-      'react/display-name': 'off',
-    },
-  },
 ]);

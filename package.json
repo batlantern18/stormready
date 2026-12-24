@@ -6,12 +6,8 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
-    "android:apk": "npx eas-cli@latest build --platform android --profile preview",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "test:ci": "jest --ci --runInBand",
-    "test:coverage": "jest --ci --coverage",
     "doctor": "npx expo-doctor"
   },
   "dependencies": {
@@ -46,74 +42,13 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
-    "@testing-library/react-native": "^14.1.0",
     "@types/geojson": "^7946.0.16",
-    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
-    "jest": "~30.5.2",
-    "jest-expo": "~58.0.11",
     "typescript": "~6.0.3"
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true
-  },
-  "jest": {
-    "preset": "jest-expo",
-    "setupFiles": [
-      "<rootDir>/jest.setup.js"
-    ],
-    "moduleNameMapper": {
-      "\\.(jpg|jpeg|png|gif|svg|webp)$": "<rootDir>/__mocks__/asset-mock.js"
-    },
-    "testMatch": [
-      "**/__tests__/**/*.test.ts?(x)"
-    ],
-    "clearMocks": true,
-    "collectCoverageFrom": [
-      "src/**/*.{ts,tsx}",
-      "!src/**/*.d.ts",
-      "!src/app/**/map.native.tsx",
-      "!src/app/**/map.web.tsx"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "statements": 65
-      },
-      "./src/kit/": {
-        "statements": 80
-      },
-      "./src/storage/": {
-        "statements": 80
-      },
-      "./src/zone/": {
-        "statements": 80
-      },
-      "./src/inventory/": {
-        "statements": 80
-      },
-      "./src/gobag/": {
-        "statements": 80
-      },
-      "./src/medical/": {
-        "statements": 80
-      },
-      "./src/comms/": {
-        "statements": 80
-      },
-      "./src/scenarios/": {
-        "statements": 80
-      },
-      "./src/readiness/": {
-        "statements": 80
-      },
-      "./src/transfer/": {
-        "statements": 80
-      },
-      "./src/i18n/": {
-        "statements": 95
-      }
-    }
   }
 }
