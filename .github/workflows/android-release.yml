@@ -45,22 +45,21 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Ensure Gradle wrapper is executable
-        run: chmod +x native-android/gradlew
+        run: chmod +x gradlew
 
       - name: Build release APK
-        working-directory: native-android
         run: ./gradlew :app:assembleRelease --no-daemon --console=plain
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: stormready-apk
-          path: native-android/app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 30
 
       - name: Create release on tag push
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: native-android/app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/release/*.apk
           generate_release_notes: false

@@ -26,4 +26,4 @@ StormReady 1.2.0 is a local-first emergency preparedness app for households in t
 
 ## Validation
 
-TypeScript typecheck, Expo lint, and the Jest test suite pass. Device-only flows (airplane-mode routing, notifications, QR transfer, app lock, accessibility) are checked manually.
+Gradle unit tests and the debug build pass. Device-only flows (airplane-mode routing, notifications, QR transfer, app lock, accessibility) are checked manually.

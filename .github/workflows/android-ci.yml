@@ -43,12 +43,10 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Ensure Gradle wrapper is executable
-        run: chmod +x native-android/gradlew
+        run: chmod +x gradlew
 
       - name: Run unit tests
-        working-directory: native-android
         run: ./gradlew :app:testDebugUnitTest --no-daemon --console=plain
 
       - name: Assemble debug APK
-        working-directory: native-android
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain

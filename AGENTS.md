@@ -1,44 +1,31 @@
-This is an Expo/React Native app. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is a native Android app written in Kotlin and Jetpack Compose. The Gradle project is in the repository root.
 
 ## Commands
 
-Use `bunx` instead of `npx` if `bun.lock` is present. Always use `npx expo install <package>` to add SDK-compatible dependencies.
-
 ```bash
-npx expo start              # dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency/config issues
-npx expo install --fix      # fix incompatible package versions
-```
-
-For the native Android app in `native-android/`:
-
-```bash
-cd native-android
 ./gradlew :app:testDebugUnitTest   # unit tests (JVM)
 ./gradlew :app:assembleDebug       # debug APK
+./gradlew :app:installDebug        # install on connected device or emulator
 ```
 
-Run lint and typecheck before declaring any task done.
+Run the unit tests and debug build before declaring any task done.
 
-## Expo APIs
+## Code layout
 
-Check the `expo` major version in `package.json` before touching Expo or React Native APIs. Fetch matching versioned docs at `https://docs.expo.dev/versions/v<major>.0.0/` and `https://docs.expo.dev/llms.txt`; do not answer from memory.
-
-## Navigation & routing
-
-Use **Expo Router**. Routes live in `src/app/`; `_layout.tsx` files define navigators. Keep components, hooks, and utils outside `src/app/`. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`. Docs: https://docs.expo.dev/router/introduction.md
-
-## Building the native Android app
-
-The native Android app is a Kotlin/Gradle project in `native-android/`. Build it with `./gradlew` from that directory (or `npx gradle` from the repo root). GitHub Actions run the unit tests and debug build on pushes and pull requests (`.github/workflows/android-ci.yml`), and build a release APK on `v*` tags (`.github/workflows/android-release.yml`).
+- `app/src/main/java/com/stormready/android/data/` — plan models, pure logic, repositories, and offline map helpers.
+- `app/src/main/java/com/stormready/android/ui/` — Compose screens, navigation, and view model.
+- `app/src/main/java/com/stormready/android/reminders/` — notification scheduling.
+- `app/src/main/res/` — icons, launcher mipmaps, and theme resources.
+- `app/src/test/` — JVM unit tests for pure Kotlin logic.
 
 ## Rules
 
-- `ios/` and `android/` are generated (Continuous Native Generation). Configure native behavior in `app.json` and config plugins; never edit them by hand.
-- Expo Go only bundles its own native modules. Libraries with native code need a development build: `npx expo run:ios|android` or `eas build --profile development`.
-- Prefer recommended Expo modules and check available skills before adding dependencies: https://docs.expo.dev/versions/latest/index.md
+- Prefer Compose Material3 components and the existing helpers in `ui/`.
+- Keep pure logic in `data/` so it can be tested on the JVM without Android.
+- User-facing copy is bilingual: use `Strings.t(en, es)` in Compose or `LocalStrings.current` in UI code.
+- Add new `Plan` fields with defaults so existing stored plans still deserialize.
+- Never edit generated `build/` folders or commit APKs.
+- Keep `docs/FEATURES.md` and `docs/maps-architecture.md` current when behavior changes.
 
 ## Repo docs
 
