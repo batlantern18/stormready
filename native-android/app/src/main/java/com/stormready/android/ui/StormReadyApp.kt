@@ -1,0 +1,1025 @@
+package com.stormready.android.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.net.toUri
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stormready.android.data.Plan
+import com.stormready.android.data.PlanTask
+import com.stormready.android.data.MedicalPlan
+import com.stormready.android.data.AlertCheck
+import com.stormready.android.data.AlertsRepository
+import com.stormready.android.data.ShelterRepository
+import com.stormready.android.data.ShelterSearchResult
+import com.stormready.android.data.FloridaZoneRepository
+import com.stormready.android.data.FloridaZoneResult
+import com.stormready.android.data.LocalStrings
+import com.stormready.android.data.Strings
+import com.stormready.android.data.PlanTransferEnvelope
+import com.stormready.android.data.QrTransfer
+import com.stormready.android.data.OfflineStore
+import com.stormready.android.data.offline.LocationHelper
+import com.stormready.android.data.offline.OfflineTileRepository
+import com.stormready.android.reminders.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+internal val Ink: Color @Composable get() = MaterialTheme.colorScheme.onBackground
+internal val Paper: Color @Composable get() = MaterialTheme.colorScheme.background
+internal val CardWhite: Color @Composable get() = MaterialTheme.colorScheme.surface
+internal val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+internal val Line: Color @Composable get() = MaterialTheme.colorScheme.outlineVariant
+internal val Lime: Color @Composable get() = MaterialTheme.colorScheme.secondary
+internal val Danger: Color @Composable get() = MaterialTheme.colorScheme.error
+internal val WarningInk: Color @Composable get() = if (MaterialTheme.colorScheme.background.red < 0.2f) Color(0xFFFFD180) else Color(0xFF8A5A00)
+internal val LinkInk: Color @Composable get() = if (MaterialTheme.colorScheme.background.red < 0.2f) Color(0xFF9CCAFF) else Color(0xFF2E7CF6)
+
+private enum class Destination(val label: String, val mark: String, val main: Boolean = true) {
+  Home("Home", "⌂"), Prepare("Prepare", "✓"), Map("Map", "⌖"), Updates("Updates", "◷"), Power("Power", "ϟ"), Settings("Settings", "⚙"),
+  Kit("Kit", "□", false), GoBags("Go-bags", "▣", false), Medical("Medical", "+", false), Communication("Contacts", "◎", false), Drills("Drills", "↻", false), Readiness("Readiness", "◉", false), Qr("QR transfer", "▤", false),
+}
+
+private fun Destination.localizedLabel(s: Strings): String = when (this) {
+  Destination.Home -> s.t("Home", "Inicio")
+  Destination.Prepare -> s.t("Prepare", "Preparar")
+  Destination.Map -> s.t("Map", "Mapa")
+  Destination.Updates -> s.t("Updates", "Alertas")
+  Destination.Power -> s.t("Power", "Energía")
+  Destination.Settings -> s.t("Settings", "Ajustes")
+  Destination.Kit -> s.t("Kit", "Botiquín")
+  Destination.GoBags -> s.t("Go-bags", "Bolsas")
+  Destination.Medical -> s.t("Medical", "Médico")
+  Destination.Communication -> s.t("Contacts", "Contactos")
+  Destination.Drills -> s.t("Drills", "Simulacros")
+  Destination.Readiness -> s.t("Readiness", "Preparación")
+  Destination.Qr -> s.t("QR transfer", "Transferir QR")
+}
+
+@Composable
+fun StormReadyApp(model: StormReadyViewModel, onFirstUsableFrame: () -> Unit) {
+  val ui by model.state.collectAsStateWithLifecycle()
+  val appContext = androidx.compose.ui.platform.LocalContext.current
+  var selected by rememberSaveable { mutableStateOf(Destination.Home) }
+  BackHandler(enabled = !selected.main && !ui.loading && ui.plan.onboarded) { selected = Destination.Prepare }
+  LaunchedEffect(ui.loading, ui.plan.refillRemindersEnabled, ui.plan.medical.medications) {
+    if (!ui.loading) {
+      val earliest = if (ui.plan.refillRemindersEnabled) {
+        ui.plan.medical.medications.mapNotNull { it.refillDate.takeIf(String::isNotBlank) }.minOrNull()
+      } else null
+      ReminderScheduler.setRefillReminder(appContext, earliest)
+    }
+  }
+  LaunchedEffect(ui.plan.onboarded) { if (ui.plan.onboarded) selected = Destination.Home }
+  LaunchedEffect(ui.loading) {
+    if (!ui.loading) {
+      withFrameNanos { }
+      onFirstUsableFrame()
+    }
+  }
+  MaterialTheme(colorScheme = if (ui.plan.darkTheme) darkColorScheme(
+    primary = Color(0xFFF5F5F5),
+    onPrimary = Color(0xFF101010),
+    primaryContainer = Color(0xFF303030),
+    onPrimaryContainer = Color(0xFFF5F5F5),
+    secondary = Color(0xFFF5F5F5),
+    onSecondary = Color(0xFF101010),
+    secondaryContainer = Color(0xFF303030),
+    onSecondaryContainer = Color(0xFFF5F5F5),
+    background = Color(0xFF0A0A0A),
+    surface = Color(0xFF171717),
+    surfaceDim = Color(0xFF0A0A0A),
+    surfaceBright = Color(0xFF303030),
+    surfaceContainerLowest = Color(0xFF050505),
+    surfaceContainerLow = Color(0xFF101010),
+    surfaceContainer = Color(0xFF171717),
+    surfaceContainerHigh = Color(0xFF202020),
+    surfaceContainerHighest = Color(0xFF292929),
+    surfaceTint = Color(0xFFF5F5F5),
+    onSurface = Color(0xFFF5F5F5),
+    onBackground = Color(0xFFF5F5F5),
+    surfaceVariant = Color(0xFF252525),
+    onSurfaceVariant = Color(0xFFB8B8B8),
+    outline = Color(0xFF929292),
+    outlineVariant = Color(0xFF3D3D3D),
+  ) else lightColorScheme(
+    primary = Color(0xFF101010),
+    onPrimary = Color.White,
+    secondary = Color(0xFF303030),
+    secondaryContainer = Color(0xFFE5E5E5),
+    onSecondaryContainer = Color(0xFF101010),
+    background = Color(0xFFF5F5F2),
+    surface = Color.White,
+    onSurface = Color(0xFF101010),
+    onBackground = Color(0xFF101010),
+    onSurfaceVariant = Color(0xFF686868),
+    outlineVariant = Color(0xFFDEDED8),
+  )) {
+    val view = LocalView.current
+    SideEffect {
+      val activity = view.context as? Activity
+      if (activity != null) {
+        val bars = WindowInsetsControllerCompat(activity.window, view)
+        bars.isAppearanceLightStatusBars = !ui.plan.darkTheme
+        bars.isAppearanceLightNavigationBars = !ui.plan.darkTheme
+      }
+    }
+    CompositionLocalProvider(LocalStrings provides Strings(ui.plan.locale)) {
+      val s = LocalStrings.current
+      Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        when {
+          ui.loading -> StartupShell()
+          !ui.plan.onboarded -> Onboarding(ui.plan, model)
+          else -> Scaffold(
+            containerColor = Paper,
+            bottomBar = { if (selected.main) BottomTabs(selected) { selected = it } },
+          ) { insets ->
+            when (selected) {
+              Destination.Home -> HomeScreen(ui.plan, Modifier.padding(insets)) { selected = it }
+              Destination.Prepare -> PrepareScreen(ui.plan, model, Modifier.padding(insets)) { selected = it }
+              Destination.Map -> MapScreen(ui.plan, model, Modifier.padding(insets))
+              Destination.Updates -> UpdatesScreen(ui.plan, model, Modifier.padding(insets))
+              Destination.Power -> PowerScreen(ui.plan, model, Modifier.padding(insets))
+              Destination.Settings -> SettingsScreen(ui.plan, model, Modifier.padding(insets)) { selected = it }
+              Destination.Kit -> KitInventoryScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.GoBags -> GoBagsScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.Medical -> MedicalScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.Communication -> CommunicationScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.Drills -> DrillsScreen(ui.plan, model, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.Readiness -> ReadinessScreen(ui.plan, Modifier.padding(insets)) { selected = Destination.Prepare }
+              Destination.Qr -> QrTransferScreen(ui.plan, model, Modifier.padding(insets))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun StartupShell() {
+  Column(Modifier.fillMaxSize().background(Paper).statusBarsPadding().padding(22.dp)) {
+    Text("STORMREADY", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+    Spacer(Modifier.height(22.dp))
+    Text("Your household plan", fontSize = 29.sp, fontWeight = FontWeight.Bold, color = Ink)
+    Spacer(Modifier.height(12.dp))
+    Box(Modifier.fillMaxWidth().height(110.dp).background(Color(0xFFEAEAE5), RoundedCornerShape(16.dp)))
+    Spacer(Modifier.height(12.dp))
+    Box(Modifier.fillMaxWidth().height(58.dp).background(Color(0xFFEAEAE5), RoundedCornerShape(14.dp)))
+  }
+}
+
+@Composable
+private fun BottomTabs(selected: Destination, onSelected: (Destination) -> Unit) {
+  val strings = LocalStrings.current
+  val density = LocalDensity.current
+  val destinations = remember { Destination.entries.filter(Destination::main) }
+  var scrubIndex by remember { mutableIntStateOf(-1) }
+  var isScrubbing by remember { mutableStateOf(false) }
+  LaunchedEffect(scrubIndex, isScrubbing) {
+    if (scrubIndex >= 0 && !isScrubbing) {
+      delay(700)
+      scrubIndex = -1
+    }
+  }
+  BoxWithConstraints(
+    modifier = Modifier.fillMaxWidth()
+      .navigationBarsPadding()
+      .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+      .height(86.dp),
+  ) {
+    val itemWidth = maxWidth / destinations.size
+    val selectedIndex = destinations.indexOf(selected).coerceAtLeast(0)
+    val activeIndex = scrubIndex.takeIf { it >= 0 } ?: selectedIndex
+    val tooltipWidth = 84.dp
+    val tooltipX = (itemWidth * activeIndex + (itemWidth - tooltipWidth) / 2)
+      .coerceIn(4.dp, maxWidth - tooltipWidth - 4.dp)
+
+    Surface(
+      modifier = Modifier.fillMaxWidth().height(48.dp).align(Alignment.BottomCenter),
+      shape = RoundedCornerShape(28.dp),
+      color = CardWhite,
+      tonalElevation = 0.dp,
+      shadowElevation = 8.dp,
+    ) {
+      val itemWidthPx = with(density) { itemWidth.toPx() }.coerceAtLeast(1f)
+      fun indexAt(x: Float) = (x / itemWidthPx).toInt().coerceIn(destinations.indices)
+
+      BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().height(48.dp)
+          .pointerInput(itemWidthPx, destinations.size) {
+            detectHorizontalDragGestures(
+              onDragStart = { position ->
+                isScrubbing = true
+                scrubIndex = indexAt(position.x)
+              },
+              onDragEnd = {
+                destinations.getOrNull(scrubIndex)?.let(onSelected)
+                isScrubbing = false
+              },
+              onDragCancel = { isScrubbing = false },
+              onHorizontalDrag = { change, _ ->
+                change.consume()
+                scrubIndex = indexAt(change.position.x)
+              },
+            )
+          },
+        ) {
+          val activePillX by animateDpAsState(
+            targetValue = itemWidth * activeIndex + (itemWidth - 56.dp) / 2,
+            animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),
+            label = "bottom navigation active pill",
+          )
+          Box(
+            modifier = Modifier.offset(x = activePillX, y = 8.dp)
+              .size(width = 56.dp, height = 32.dp)
+              .clip(RoundedCornerShape(20.dp))
+              .background(MaterialTheme.colorScheme.secondaryContainer),
+          )
+          Row(
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            destinations.forEachIndexed { index, destination ->
+              val isVisuallyActive = activeIndex == index
+              val isSelected = selected == destination
+              Column(
+                modifier = Modifier.width(itemWidth).fillMaxHeight()
+                  .clickable(role = Role.Tab) {
+                    scrubIndex = -1
+                    isScrubbing = false
+                    onSelected(destination)
+                  }
+                  .semantics {
+                    contentDescription = destination.localizedLabel(strings)
+                    stateDescription = if (isSelected) strings.t("Selected", "Seleccionado") else strings.t("Not selected", "No seleccionado")
+                  },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+              ) {
+                Box(
+                  modifier = Modifier.size(width = 56.dp, height = 32.dp),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Text(destination.mark, color = if (isVisuallyActive) Ink else Muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                }
+              }
+            }
+          }
+        }
+    }
+      ScrubTooltip(
+        visible = scrubIndex >= 0,
+        label = destinations.getOrNull(activeIndex)?.localizedLabel(strings).orEmpty(),
+        width = tooltipWidth,
+        x = tooltipX,
+      )
+  }
+}
+
+@Composable
+private fun ScrubTooltip(visible: Boolean, label: String, width: androidx.compose.ui.unit.Dp, x: androidx.compose.ui.unit.Dp) {
+  Box(Modifier.fillMaxSize()) {
+    Box(
+      modifier = Modifier.offset(x = x, y = 0.dp).size(width = width, height = 26.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      AnimatedVisibility(
+        visible = visible,
+        modifier = Modifier.fillMaxSize(),
+        enter = fadeIn(tween(100)) + scaleIn(initialScale = 0.92f, animationSpec = tween(100)),
+        exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.88f, animationSpec = tween(180)),
+      ) {
+        Box(
+          modifier = Modifier.fillMaxSize()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFFF5F5F5)),
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(label, color = Color(0xFF101010), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun HomeScreen(plan: Plan, modifier: Modifier = Modifier, open: (Destination) -> Unit) {
+  val s = LocalStrings.current
+  val done = plan.tasks.count(PlanTask::done)
+  val percent = (done * 100 / plan.tasks.size.coerceAtLeast(1))
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+    item {
+      Eyebrow(s.t("STORMREADY · HOUSEHOLD PLAN", "STORMREADY · PLAN FAMILIAR"))
+      Text(s.t("Ready for what comes.", "Prepárate para lo que venga."), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink, lineHeight = 35.sp)
+      Text(s.t("A practical plan for your household, kept private on this device.", "Un plan práctico para tu hogar, guardado en este dispositivo."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 7.dp))
+      Spacer(Modifier.height(12.dp))
+      AppCard {
+        Eyebrow(s.t("CHECKLIST PROGRESS", "AVANCE DE LA LISTA"))
+        Row(verticalAlignment = Alignment.Bottom) {
+          Text("$percent%", color = Ink, fontSize = 38.sp, fontWeight = FontWeight.Bold)
+          Text(s.t(" complete", " completado"), color = Muted, modifier = Modifier.padding(start = 6.dp, bottom = 7.dp), fontSize = 14.sp)
+        }
+        Text(s.t("$done of ${plan.tasks.size} preparation steps complete", "$done de ${plan.tasks.size} pasos completados"), color = Muted, fontSize = 13.sp)
+        Box(
+          Modifier.fillMaxWidth().padding(top = 7.dp).height(8.dp)
+            .background(Line, RoundedCornerShape(50)).progressSemantics(percent / 100f),
+        ) {
+          Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(Lime, RoundedCornerShape(50)))
+        }
+      }
+      PrimaryAction(s.t("Continue your plan", "Continuar tu plan"), Modifier.padding(top = 8.dp)) { open(Destination.Prepare) }
+      AppCard {
+        Eyebrow(s.t("YOUR HOUSEHOLD", "TU HOGAR"))
+        Text(s.t("${plan.people} people · ${plan.days} days of supplies", "${plan.people} personas · ${plan.days} días de suministros"), color = Ink, fontWeight = FontWeight.SemiBold)
+        Text(if (plan.zone.isBlank()) s.t("Add a local evacuation zone to your plan", "Añade la zona de evacuación local a tu plan") else s.t("Evacuation zone ${plan.zone}", "Zona de evacuación ${plan.zone}"), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
+      }
+      AppCard {
+        Eyebrow(s.t("UPKEEP", "SIGUIENTE PASO"))
+        val next = plan.tasks.firstOrNull { !it.done }
+        Text(next?.let { localizedTaskTitle(it, s) } ?: s.t("Your checklist is complete", "Completaste la lista"), color = Ink, fontWeight = FontWeight.SemiBold)
+        Text(if (next == null) s.t("Keep the plan current as your household changes.", "Actualiza el plan cuando cambie tu hogar.") else localizedTaskDetail(next, s), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+      }
+    }
+  }
+}
+
+@Composable
+private fun PrepareScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, open: (Destination) -> Unit) {
+  val s = LocalStrings.current
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 24.dp)) {
+    item {
+      Eyebrow(s.t("PREPARE", "PREPARACIÓN"))
+      Text(s.t("The household plan", "El plan del hogar"), color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+      Text(s.t("Small steps now make decisions easier under pressure.", "Los pasos pequeños facilitan las decisiones bajo presión."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
+      AppCard {
+        Eyebrow(s.t("HOUSEHOLD", "HOGAR"))
+        CounterRow(s.t("People", "Personas"), plan.people, 1, 20) { model.setHousehold(people = it) }
+        HorizontalDivider(color = Line)
+        CounterRow(s.t("Supply days", "Días de suministros"), plan.days, 1, 30) { model.setHousehold(days = it) }
+      }
+      AppCard {
+        Eyebrow(s.t("EVACUATION ZONE", "ZONA DE EVACUACIÓN"))
+        OutlinedTextField(
+          value = plan.zone,
+          onValueChange = model::setZone,
+          modifier = Modifier.fillMaxWidth(),
+          label = { Text(s.t("Zone from your local authority", "Zona indicada por la autoridad local")) },
+          singleLine = true,
+          shape = RoundedCornerShape(12.dp),
+        )
+        Text(s.t("Use the zone published by local emergency management. StormReady does not make evacuation decisions.", "Usa la zona publicada por gestión de emergencias local. StormReady no decide evacuaciones."), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+      }
+      AppCard {
+        Eyebrow(s.t("PLAN DETAILS", "DETALLES DEL PLAN"))
+        FeatureLink(s.t("Emergency kit & inventory", "Kit de emergencia e inventario"), s.t("Track supplies and expiry dates", "Controla suministros y vencimientos")) { open(Destination.Kit) }
+        FeatureLink(s.t("Go-bags", "Bolsas de emergencia"), s.t("Build and pack grab-and-go bags", "Prepara bolsas para salir rápido")) { open(Destination.GoBags) }
+        FeatureLink(s.t("Medical plan", "Plan médico"), s.t("Medications, devices, allergies", "Medicamentos, equipos y alergias")) { open(Destination.Medical) }
+        FeatureLink(s.t("Communication plan", "Plan de comunicación"), s.t("Contacts, meeting point, check-ins", "Contactos, punto de encuentro y avisos")) { open(Destination.Communication) }
+        FeatureLink(s.t("Preparedness drills", "Prácticas de preparación"), s.t("Practise your household response", "Practica la respuesta de tu hogar")) { open(Destination.Drills) }
+        FeatureLink(s.t("Readiness summary", "Resumen de preparación"), s.t("See the plan’s strengths and gaps", "Revisa avances y aspectos pendientes")) { open(Destination.Readiness) }
+      }
+      AppCard {
+        Eyebrow(s.t("PREPARATION CHECKLIST", "LISTA DE PREPARACIÓN"))
+        Text(s.t("Tap any item to update its status.", "Toca un elemento para actualizar su estado."), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+      }
+    }
+    items(plan.tasks, key = PlanTask::id) { task -> TaskRow(task, s) { model.toggleTask(task.id) } }
+  }
+}
+
+@Composable
+private fun FeatureLink(title: String, detail: String, onClick: () -> Unit) {
+  Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) {
+      Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+      Text(detail, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
+    }
+    Text("›", color = Muted, fontSize = 22.sp)
+  }
+}
+
+@Composable
+private fun TaskRow(task: PlanTask, s: Strings, onToggle: () -> Unit) {
+  val dark = MaterialTheme.colorScheme.background.red < 0.2f
+  Row(
+    Modifier.fillMaxWidth().padding(bottom = 8.dp).background(CardWhite, RoundedCornerShape(12.dp))
+      .clickable(role = Role.Checkbox, onClick = onToggle)
+      .semantics { stateDescription = if (task.done) s.t("Complete", "Completado") else s.t("Not complete", "Pendiente") }
+      .padding(horizontal = 14.dp, vertical = 13.dp),
+    verticalAlignment = Alignment.Top,
+  ) {
+    Box(
+      Modifier.padding(top = 1.dp).size(22.dp)
+        .background(if (task.done) { if (dark) Lime else Ink } else MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+        .border(if (task.done) 0.dp else 1.dp, if (task.done) Color.Transparent else MaterialTheme.colorScheme.outline, CircleShape),
+      contentAlignment = Alignment.Center,
+    ) { if (task.done) Text("✓", color = if (dark) MaterialTheme.colorScheme.onSecondary else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+    Column(Modifier.padding(start = 11.dp)) {
+      Text(localizedTaskTitle(task, s), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+      Text(localizedTaskDetail(task, s), color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 3.dp))
+    }
+  }
+}
+
+private fun localizedTaskTitle(task: PlanTask, s: Strings): String = when (task.id) {
+  "water" -> s.t("Set aside drinking water", "Almacena agua potable")
+  "food" -> s.t("Build a shelf-stable food supply", "Prepara alimentos no perecederos")
+  "meds" -> s.t("Gather prescriptions and essentials", "Reúne medicamentos y artículos esenciales")
+  "documents" -> s.t("Protect important documents", "Protege los documentos importantes")
+  "contacts" -> s.t("Choose an out-of-area contact", "Elige un contacto fuera de tu zona")
+  "pet" -> s.t("Prepare your pet’s go-bag", "Prepara la bolsa de tu mascota")
+  "ride" -> s.t("Confirm a backup ride", "Confirma un transporte alternativo")
+  else -> task.title
+}
+
+private fun localizedTaskDetail(task: PlanTask, s: Strings): String = when (task.id) {
+  "water" -> s.t("Use local emergency guidance to decide how much water to store.", "Consulta las indicaciones locales para saber cuánta agua almacenar.")
+  "food" -> s.t("Include a manual can opener and food your household can eat.", "Incluye un abrelatas manual y alimentos que tu hogar pueda consumir.")
+  "meds" -> s.t("Follow your clinician’s instructions for medicines and equipment.", "Sigue las indicaciones de tu profesional de salud sobre medicamentos y equipos.")
+  "documents" -> s.t("Keep copies in a waterproof pouch or secure digital location.", "Guarda copias en una bolsa impermeable o ubicación digital segura.")
+  "contacts" -> s.t("Share the contact and meeting place with everyone.", "Comparte el contacto y el punto de encuentro con todos.")
+  "pet" -> s.t("Food, leash, carrier, identification and records.", "Alimento, correa, transportadora, identificación y registros.")
+  "ride" -> s.t("Agree on who can help and how you will reach them.", "Acuerden quién puede ayudar y cómo se comunicarán.")
+  else -> task.detail
+}
+
+@Composable
+private fun LegacyMapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val scope = androidx.compose.runtime.rememberCoroutineScope()
+  var address by rememberSaveable { mutableStateOf("") }
+  var checking by remember { mutableStateOf(false) }
+  var message by remember { mutableStateOf("") }
+  var zoneMessage by remember { mutableStateOf("") }
+  var zoneChecking by remember { mutableStateOf(false) }
+  var found by remember { mutableStateOf<ShelterSearchResult.Success?>(null) }
+  InformationScreen(modifier, "LOCAL GUIDANCE", "Map & shelters") {
+    AppCard {
+      Text("Find nearby shelter listings", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+      Text("Enter a U.S. or Mexico address. The address is used for lookup and is not stored. U.S. listings come from FEMA; Mexico listings come from OpenStreetMap community data. Call ahead to confirm availability and access.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp))
+      OutlinedTextField(address, { address = it.take(300) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Address, city, or postal code") }, singleLine = true)
+      PrimaryAction(if (checking) "Searching…" else "Search shelters", Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        if (!checking) {
+          checking = true
+          found = null
+          message = ""
+          val query = address
+          scope.launch {
+            val result = withContext(Dispatchers.IO) { ShelterRepository.search(query) }
+            checking = false
+            when (result) {
+              is ShelterSearchResult.Success -> { found = result; message = if (result.shelters.isEmpty()) "No shelter listings were returned within about 31 miles. Contact local emergency management." else "${result.shelters.size} listing(s) found. Verify that each location is open and suitable for your household." }
+              is ShelterSearchResult.Failure -> message = result.message
+            }
+          }
+        }
+      }
+      if (message.isNotBlank()) Text(message, color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 7.dp))
+    }
+    AppCard {
+      Eyebrow("YOUR EVACUATION ZONE")
+      Text(if (plan.zone.isBlank()) "No zone recorded" else if (plan.zoneSource == "florida") "Florida Zone ${plan.zone}${plan.zoneCounty.takeIf(String::isNotBlank)?.let { " · $it County" }.orEmpty()}" else "Zone ${plan.zone}", color = Ink, fontWeight = FontWeight.SemiBold)
+      if (plan.zoneCheckedAt > 0L) {
+        val checked = java.time.Instant.ofEpochMilli(plan.zoneCheckedAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy"))
+        Text("${if (plan.zoneSource == "florida") "Lookup" else "Entered"} · $checked${if (plan.zoneSource == "florida") " · ${plan.zoneStatus}" else ""}", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+      }
+      Text("Always follow current directions from your local emergency authority. Automated zone lookup is available for Florida addresses.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
+      if (zoneMessage.isNotBlank()) Text(zoneMessage, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    found?.let { result ->
+      AppCard {
+        Eyebrow(if (result.countryCode == "US") "FEMA SHELTER DIRECTORY" else "COMMUNITY SHELTER LISTINGS")
+        if (result.countryCode == "US") {
+          SecondaryAction(if (zoneChecking) "Looking up Florida zone…" else "Look up Florida evacuation zone", selected = false) {
+            if (!zoneChecking) {
+              zoneChecking = true
+              zoneMessage = ""
+              scope.launch {
+                val zone = withContext(Dispatchers.IO) { FloridaZoneRepository.lookup(result.latitude, result.longitude) }
+                zoneChecking = false
+                when (zone) {
+                  is FloridaZoneResult.Found -> { model.setFloridaZone(zone.zone, zone.county, zone.status); zoneMessage = "Zone lookup complete. Verify current directions with local emergency management." }
+                  FloridaZoneResult.NotFound -> zoneMessage = "No Florida evacuation zone matched this address. Use the zone published by local emergency management."
+                  FloridaZoneResult.Unavailable -> zoneMessage = "Florida zone lookup is unavailable. Try again later or enter the zone from local emergency management."
+                }
+              }
+            }
+          }
+        }
+        result.shelters.take(25).forEach { shelter ->
+          Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(shelter.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text("${"%.1f".format(java.util.Locale.US, shelter.distanceMiles)} miles · ${listOf(shelter.address, shelter.city).filter(String::isNotBlank).joinToString(", ").ifBlank { "Address not listed" }}", color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+            if (shelter.phone.isNotBlank()) Text("Phone: ${shelter.phone}", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            if (shelter.pets.isNotBlank()) Text("Pets: ${shelter.pets}", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+            if (shelter.wheelchair.isNotBlank()) Text("Wheelchair access: ${shelter.wheelchair}", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+            SecondaryAction("Open directions", selected = false) {
+              val label = android.net.Uri.encode(shelter.name)
+              val uri = "geo:${shelter.latitude},${shelter.longitude}?q=${shelter.latitude},${shelter.longitude}($label)".toUri()
+              runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
+            }
+            HorizontalDivider(color = Line)
+          }
+        }
+        if (result.shelters.size > 25) Text("Showing the 25 closest of ${result.shelters.size} listings.", color = Muted, fontSize = 11.sp)
+      }
+    }
+    AppCard {
+      Text("Map services still being ported", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+      Text("Offline map downloads and on-device route guidance are not available yet.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+  }
+}
+
+@Composable
+private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val s = LocalStrings.current
+  val scope = androidx.compose.runtime.rememberCoroutineScope()
+  var address by rememberSaveable { mutableStateOf("") }
+  var checking by remember { mutableStateOf(false) }
+  var message by remember { mutableStateOf("") }
+  var showingSavedCopy by remember { mutableStateOf(false) }
+  val checkLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+    if (granted.values.any { it }) {
+      checking = true
+      message = ""
+      showingSavedCopy = false
+      scope.launch {
+        val result = withContext(Dispatchers.IO) {
+          val point = LocationHelper.currentLocation(context)
+          if (point == null) null else AlertsRepository.checkCoordinates(point.latitude, point.longitude, s)
+        }
+        checking = false
+        when (result) {
+          is AlertCheck.Success -> { model.saveAlertSnapshot(result.snapshot); message = s.t("Location alert check complete.", "Consulta de alertas por ubicación completa.") }
+          is AlertCheck.Failure -> message = result.message
+          null -> message = s.t("Could not get a location fix. Try again or search by address.", "No se pudo obtener la ubicación. Intenta de nuevo o busca una dirección.")
+        }
+      }
+    }
+  }
+  val snapshot = plan.alertSnapshot
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+    item {
+      Eyebrow("WEATHER & SAFETY")
+      Text("Know what’s happening nearby.", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
+      Text("Check U.S. National Weather Service alerts by address or open official Mexico sources.", color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 5.dp, bottom = 10.dp))
+      AppCard {
+        Eyebrow("LIVE ALERT CHECK")
+        Text("Your address is sent to OpenStreetMap’s Nominatim service to find coordinates, then to the U.S. National Weather Service for active alerts. The address itself is not saved; the alert snapshot and coordinates stay on this device.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+        OutlinedTextField(address, { address = it.take(300) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Address, city, or postal code") }, singleLine = true)
+        PrimaryAction(if (checking) "Checking…" else "Check this area", Modifier.fillMaxWidth().padding(top = 8.dp)) {
+          if (!checking) {
+            checking = true
+            message = ""
+            showingSavedCopy = false
+            val query = address
+            scope.launch {
+              val result = withContext(Dispatchers.IO) { AlertsRepository.checkAddress(query, s) }
+              checking = false
+              when (result) {
+                is AlertCheck.Success -> { model.saveAlertSnapshot(result.snapshot); message = if (result.snapshot.countryCode == "MX") "Mexico alert sources are listed below. Current in-app weather alerts are available for U.S. locations." else "Alert check complete." }
+                is AlertCheck.Failure -> { message = result.message; showingSavedCopy = snapshot != null }
+              }
+            }
+          }
+        }
+        SecondaryAction(s.t("Check near my location", "Consultar cerca de mí"), selected = false) {
+          if (!checking) {
+            if (LocationHelper.hasPermission(context)) {
+              checking = true
+              scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                  val point = LocationHelper.currentLocation(context)
+                  if (point == null) null else AlertsRepository.checkCoordinates(point.latitude, point.longitude, s)
+                }
+                checking = false
+                when (result) {
+                  is AlertCheck.Success -> { model.saveAlertSnapshot(result.snapshot); message = s.t("Location alert check complete.", "Consulta de alertas por ubicación completa.") }
+                  is AlertCheck.Failure -> message = result.message
+                  null -> message = s.t("Could not get a location fix. Try again or search by address.", "No se pudo obtener la ubicación. Intenta de nuevo o busca una dirección.")
+                }
+              }
+            } else checkLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+          }
+        }
+        if (message.isNotBlank()) Text(message, color = if (message.contains("unavailable", true) || message.contains("not found", true)) Danger else Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 7.dp))
+        if (snapshot != null) {
+          val checked = java.time.Instant.ofEpochMilli(snapshot.checkedAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy · h:mm a"))
+          Text("${if (showingSavedCopy) "Saved offline check" else "Last checked"} · $checked", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+          if (showingSavedCopy) Text("The saved copy may be outdated. Recheck when connected.", color = WarningInk, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+        }
+      }
+      if (snapshot?.countryCode == "US") AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text("Nearby alerts", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+          Text(if (snapshot.alerts.isEmpty()) "NONE FOUND" else "${snapshot.alerts.size} ACTIVE", color = if (snapshot.alerts.isEmpty()) Muted else Danger, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        if (snapshot.alerts.isEmpty()) Text("No active alerts were returned for this location at the last check. Refresh and check local emergency management for current orders.", color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 7.dp))
+        snapshot.alerts.forEach { alert ->
+          Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            HorizontalDivider(color = Line)
+            Text(alert.event, color = Danger, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+            if (alert.headline.isNotBlank()) Text(alert.headline, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 3.dp))
+            val meta = listOf(alert.severity, alert.urgency, alert.area, alert.sender).filter(String::isNotBlank).joinToString(" · ")
+            if (meta.isNotBlank()) Text(meta, color = Muted, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 3.dp))
+            if (alert.ends.isNotBlank()) Text("Ends ${alert.ends}", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+            if (alert.description.isNotBlank()) Text(alert.description, color = Ink, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
+            if (alert.instruction.isNotBlank()) Text(alert.instruction, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
+            SecondaryAction("Open Weather.gov map", selected = false) {
+              val uri = "https://forecast.weather.gov/MapClick.php?lat=${snapshot.latitude}&lon=${snapshot.longitude}".toUri()
+              runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
+            }
+          }
+        }
+      }
+      AppCard {
+        Eyebrow("OFFICIAL SOURCES")
+        Text("StormReady is not an alert authority. Follow current instructions from local emergency management.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        listOf("Mexico Protección Civil" to "https://www.gob.mx/proteccioncivil", "Mexico weather service (SMN)" to "https://smn.conagua.gob.mx/es/", "Mexico risk atlas (CENAPRED)" to "https://www.atlasnacionalderiesgos.gob.mx/", "U.S. National Weather Service" to "https://www.weather.gov/", "Ready.gov" to "https://www.ready.gov/").forEach { (label, url) ->
+          SecondaryAction("$label ↗", selected = false) { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url.toUri())) } }
+        }
+      }
+      AppCard { Text("An empty result is not a guarantee of safety. This app is not emergency dispatch. Call 911 for immediate danger and follow local instructions.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp) }
+    }
+  }
+}
+
+@Composable
+private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modifier, open: (Destination) -> Unit) {
+  val context = LocalContext.current
+  val scope = androidx.compose.runtime.rememberCoroutineScope()
+  suspend fun deleteSavedMapFiles() {
+    plan.mapArea?.let { area ->
+      OfflineStore.delete(context, area.roadsPath)
+      OfflineStore.delete(context, area.destinationsPath)
+      area.lightTileRegionIds.forEach { runCatching { OfflineTileRepository.delete(context, it) } }
+      area.darkTileRegionIds.forEach { runCatching { OfflineTileRepository.delete(context, it) } }
+    }
+  }
+  val json = remember { Json { prettyPrint = true; ignoreUnknownKeys = true } }
+  var includeZone by rememberSaveable { mutableStateOf(false) }
+  var includeMedical by rememberSaveable { mutableStateOf(false) }
+  var includeInventory by rememberSaveable { mutableStateOf(false) }
+  var pendingImport by remember { mutableStateOf<Plan?>(null) }
+  var confirmClear by rememberSaveable { mutableStateOf(false) }
+
+  val writePlan = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    if (uri != null) {
+      val exportPlan = plan.copy(
+        zone = if (includeZone) plan.zone else "",
+        zoneCounty = if (includeZone) plan.zoneCounty else "",
+        zoneStatus = if (includeZone) plan.zoneStatus else "",
+        zoneSource = if (includeZone) plan.zoneSource else "none",
+        zoneCheckedAt = if (includeZone) plan.zoneCheckedAt else 0L,
+        medical = if (includeMedical) plan.medical else MedicalPlan(),
+        inventory = if (includeInventory) plan.inventory else emptyMap(),
+        alertSnapshot = null,
+        mapArea = null,
+        darkTheme = false,
+        remindersEnabled = false,
+        refillRemindersEnabled = false,
+      )
+      val envelope = PlanTransferEnvelope(format = "stormready-android-plan", version = 1, exportedAt = java.time.Instant.now().toString(), plan = exportPlan)
+      scope.launch {
+        val saved = withContext(Dispatchers.IO) {
+          runCatching { context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(json.encodeToString(envelope)) } ?: error("Could not open file") }.isSuccess
+        }
+        Toast.makeText(context, if (saved) "Plan exported" else "Could not save plan", Toast.LENGTH_SHORT).show()
+      }
+    }
+  }
+  val readPlan = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri != null) scope.launch {
+      val imported = withContext(Dispatchers.IO) {
+        runCatching {
+          context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { json.decodeFromString<PlanTransferEnvelope>(it.readText()) }
+            ?: error("Could not open file")
+        }.getOrNull()
+      }
+      if (imported == null || imported.format != "stormready-android-plan" || imported.version != 1) {
+        Toast.makeText(context, "That file is not a supported Android StormReady plan", Toast.LENGTH_LONG).show()
+      } else pendingImport = imported.plan
+    }
+  }
+  var pendingReminderKind by remember { mutableStateOf("plan") }
+  val enableAfterPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    if (granted && pendingReminderKind == "refill") {
+      model.setRefillRemindersEnabled(true)
+    } else if (granted) {
+      ReminderScheduler.enable(context)
+      model.setRemindersEnabled(true)
+    } else Toast.makeText(context, "Notification permission was not granted", Toast.LENGTH_SHORT).show()
+  }
+
+  InformationScreen(modifier, "SETTINGS", "Your app") {
+    AppCard {
+      Eyebrow("APPEARANCE")
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryAction("Light", selected = !plan.darkTheme) { model.setDarkTheme(false) }
+        SecondaryAction("Dark", selected = plan.darkTheme) { model.setDarkTheme(true) }
+      }
+    }
+    AppCard {
+      Eyebrow("LANGUAGE")
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryAction("English", selected = plan.locale == "en") { model.setLocale("en") }
+        SecondaryAction("Español", selected = plan.locale == "es") { model.setLocale("es") }
+      }
+      Text("Plan saved locally on this device.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 9.dp))
+    }
+    AppCard {
+      Eyebrow("REMINDERS")
+      Text("Optional low priority nudges: a weekly checklist step and a monthly evacuation zone review.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Checkbox(checked = plan.remindersEnabled, onCheckedChange = { enabled ->
+          if (!enabled) {
+            ReminderScheduler.disable(context)
+            model.setRemindersEnabled(false)
+          } else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            enableAfterPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+          } else {
+            ReminderScheduler.enable(context)
+            model.setRemindersEnabled(true)
+          }
+        })
+        Text("Enable plan reminders", color = Ink, fontSize = 13.sp)
+      }
+      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Checkbox(checked = plan.refillRemindersEnabled, onCheckedChange = { enabled ->
+          if (!enabled) model.setRefillRemindersEnabled(false)
+          else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pendingReminderKind = "refill"
+            enableAfterPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+          } else model.setRefillRemindersEnabled(true)
+        })
+        Text("Remind me about medication refills", color = Ink, fontSize = 13.sp)
+      }
+    }
+    AppCard {
+      Eyebrow("PLAN TRANSFER")
+      Text("Files are shared using Android’s document provider. Medical and inventory details are excluded unless you include them.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(includeZone, { includeZone = it }); Text("Include evacuation zone", color = Ink, fontSize = 12.sp)
+      }
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(includeMedical, { includeMedical = it }); Text("Include medical details", color = Ink, fontSize = 12.sp)
+      }
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(includeInventory, { includeInventory = it }); Text("Include inventory", color = Ink, fontSize = 12.sp)
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryAction("Export plan", selected = false) { writePlan.launch("stormready-plan-${System.currentTimeMillis()}.stormready-plan") }
+        SecondaryAction("Import plan", selected = false) { readPlan.launch(arrayOf("application/json", "application/*")) }
+      }
+      SecondaryAction("Transfer by QR", selected = false) { open(Destination.Qr) }
+    }
+    AppCard {
+      Eyebrow("PRIVACY")
+      Text("StormReady has no account. Your plan data stays on this device unless you export or share it.", color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
+      TextButton(onClick = { confirmClear = true }) { Text("Clear saved plan", color = Danger) }
+    }
+  }
+
+  pendingImport?.let { imported ->
+    AlertDialog(
+      onDismissRequest = { pendingImport = null },
+      title = { Text("Replace this plan?") },
+      text = { Text("This file contains ${imported.people} household members, ${imported.tasks.size} checklist steps, and ${imported.goBags.size} go-bags. Medical details ${if (imported.medical == MedicalPlan()) "are not included" else "are included"}; inventory ${if (imported.inventory.isEmpty()) "is not included" else "is included"}. Importing replaces the plan currently saved on this device.") },
+      confirmButton = { TextButton(onClick = {
+        scope.launch {
+          deleteSavedMapFiles()
+          model.replacePlan(imported)
+          pendingImport = null
+          Toast.makeText(context, "Plan imported", Toast.LENGTH_SHORT).show()
+        }
+      }) { Text("Replace plan") } },
+      dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } },
+    )
+  }
+  if (confirmClear) AlertDialog(
+    onDismissRequest = { confirmClear = false },
+    title = { Text("Clear saved plan?") },
+    text = { Text("This removes the plan stored on this device and returns StormReady to setup.") },
+    confirmButton = { TextButton(onClick = {
+      scope.launch {
+        deleteSavedMapFiles()
+        ReminderScheduler.disable(context)
+        ReminderScheduler.setRefillReminder(context, null)
+        model.clearPlan()
+        confirmClear = false
+      }
+    }) { Text("Clear plan") } },
+    dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+  )
+}
+
+@Composable
+private fun Onboarding(plan: Plan, model: StormReadyViewModel) {
+  val s = LocalStrings.current
+  var people by rememberSaveable { mutableStateOf(plan.people.toString()) }
+  var days by rememberSaveable { mutableStateOf(plan.days.toString()) }
+  Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Eyebrow(s.t("STORMREADY · GET STARTED", "STORMREADY · COMENZAR"))
+    Text(s.t("Start with what you know.", "Empieza con lo que sabes."), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
+    Text(s.t("Your household plan stays on this device. You can update each answer later.", "El plan de tu hogar se guarda en este dispositivo. Puedes cambiar tus respuestas después."), color = Muted, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+    AppCard {
+      Eyebrow(s.t("LANGUAGE", "IDIOMA"))
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryAction("English", plan.locale == "en") { model.setLocale("en") }
+        SecondaryAction("Español", plan.locale == "es") { model.setLocale("es") }
+      }
+    }
+    AppCard {
+      NumberField(s.t("People in your household", "Personas en tu hogar"), people) { people = it.filter(Char::isDigit).take(2) }
+      NumberField(s.t("Days of supplies to plan for", "Días de suministros"), days) { days = it.filter(Char::isDigit).take(2) }
+    }
+    Spacer(Modifier.weight(1f))
+    PrimaryAction(s.t("Build my plan", "Crear mi plan"), Modifier.fillMaxWidth()) {
+      model.completeOnboarding(people.toIntOrNull() ?: 2, days.toIntOrNull() ?: 7)
+    }
+  }
+}
+
+@Composable
+private fun NumberField(label: String, value: String, onValueChange: (String) -> Unit) {
+  OutlinedTextField(
+    value = value,
+    onValueChange = onValueChange,
+    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    label = { Text(label) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    singleLine = true,
+    shape = RoundedCornerShape(12.dp),
+  )
+}
+
+@Composable
+private fun CounterRow(label: String, value: Int, minimum: Int, maximum: Int, update: (Int) -> Unit) {
+  Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(label, color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+    SmallCounterButton("−", enabled = value > minimum) { update(value - 1) }
+    Text(value.toString(), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(40.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    SmallCounterButton("+", enabled = value < maximum) { update(value + 1) }
+  }
+}
+
+@Composable
+private fun SmallCounterButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+  TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(38.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+    Text(label, color = if (enabled) Ink else Muted, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+  }
+}
+
+@Composable
+internal fun InformationScreen(modifier: Modifier, eyebrow: String, title: String, content: @Composable ColumnScope.() -> Unit) {
+  LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 22.dp)) {
+    item {
+      Eyebrow(eyebrow)
+      Text(title, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+      Column(content = content)
+    }
+  }
+}
+
+@Composable
+internal fun AppCard(content: @Composable ColumnScope.() -> Unit) {
+  Card(
+    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+    shape = RoundedCornerShape(14.dp),
+    colors = CardDefaults.cardColors(containerColor = CardWhite),
+    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+  ) {
+    Column(Modifier.padding(15.dp), content = content)
+  }
+}
+
+@Composable
+internal fun Eyebrow(text: String) {
+  Text(text, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp, modifier = Modifier.padding(bottom = 5.dp))
+}
+
+@Composable
+internal fun PrimaryAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+  val dark = MaterialTheme.colorScheme.background.red < 0.2f
+  Button(
+    onClick = onClick,
+    modifier = modifier.fillMaxWidth().height(48.dp),
+    shape = RoundedCornerShape(12.dp),
+    colors = ButtonDefaults.buttonColors(
+      containerColor = if (dark) MaterialTheme.colorScheme.primary else Ink,
+      contentColor = if (dark) MaterialTheme.colorScheme.onPrimary else Color.White,
+    ),
+  ) { Text(label, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+}
+
+@Composable
+internal fun SecondaryAction(label: String, selected: Boolean, onClick: () -> Unit) {
+  val dark = MaterialTheme.colorScheme.background.red < 0.2f
+  val background = when {
+    selected && dark -> MaterialTheme.colorScheme.primary
+    selected -> Ink
+    dark -> MaterialTheme.colorScheme.surfaceVariant
+    else -> Paper
+  }
+  val foreground = when {
+    selected && dark -> MaterialTheme.colorScheme.onPrimary
+    selected -> Color.White
+    else -> Ink
+  }
+  TextButton(
+    onClick = onClick,
+    modifier = Modifier.background(background, RoundedCornerShape(10.dp)),
+  ) { Text(label, color = foreground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+}
