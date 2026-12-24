@@ -8,6 +8,7 @@ import { DEFAULT_PROFILE_PLAN } from '../src/plan-schema';
 import { PlanProvider } from '../src/plan';
 import { keys } from '../src/storage/keys';
 import { __resetStorageStateForTests } from '../src/storage/store';
+import { formatDateShort } from '../src/i18n/format';
 
 const mockRouter = {
   push: jest.fn(),
@@ -109,15 +110,23 @@ describe('inventory screen (F01)', () => {
   });
 
   it('flags expired and expiring items with their dates (R-INV-8)', async () => {
+    // Dates relative to today keep this test valid as time passes.
+    const isoDay = (offsetDays: number) => {
+      const now = new Date();
+      return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offsetDays, 12))
+        .toISOString().slice(0, 10);
+    };
+    const expiredAt = isoDay(-400);
+    const expiringAt = isoDay(30);
     await seedInventory({
-      water: { itemId: 'water', owned: true, quantityOwned: 4, purchasedAt: '2025-09-15', expiresAt: '2026-01-01', note: '' },
-      food: { itemId: 'food', owned: true, quantityOwned: 6, purchasedAt: '2025-10-01', expiresAt: '2026-11-15', note: '' },
+      water: { itemId: 'water', owned: true, quantityOwned: 4, purchasedAt: '2025-09-15', expiresAt: expiredAt, note: '' },
+      food: { itemId: 'food', owned: true, quantityOwned: 6, purchasedAt: '2025-10-01', expiresAt: expiringAt, note: '' },
     });
     await renderInventory();
 
     await waitFor(() => expect(screen.getByText('REPLACE NOW')).toBeTruthy());
-    expect(screen.getByText('Expired Dec 31, 2025')).toBeTruthy();
-    expect(screen.getByText('Expires Nov 14, 2026')).toBeTruthy();
+    expect(screen.getByText(`Expired ${formatDateShort(expiredAt, 'en')}`)).toBeTruthy();
+    expect(screen.getByText(`Expires ${formatDateShort(expiringAt, 'en')}`)).toBeTruthy();
     // The editor opens from the expiry card, so the entries can be corrected.
     await fireEvent.press(screen.getAllByText('Edit')[0]);
     expect(screen.getByText('How many you own')).toBeTruthy();

@@ -51,13 +51,13 @@ export default function DrillList() {
     />
 
     <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
-      <Text style={{ color: '#B5F1E4', fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>{t('drills.rotation.tag')}</Text>
-      <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '800' }}>
+      <Text style={{ color: colors.forestMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>{t('drills.rotation.tag')}</Text>
+      <Text style={{ color: colors.lime, fontSize: 18, fontWeight: '800' }}>
         {previous
           ? t('drills.rotation.last', { days: since ?? 0 })
           : t('drills.rotation.never')}
       </Text>
-      <Body style={{ color: '#C3D7CE' }}>{t('drills.rotation.body')}</Body>
+      <Body style={{ color: colors.forestMuted }}>{t('drills.rotation.body')}</Body>
     </Card>
 
     {due ? <Card style={{ backgroundColor: colors.sand, borderColor: colors.sand }}>

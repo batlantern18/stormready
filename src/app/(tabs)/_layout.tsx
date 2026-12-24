@@ -7,10 +7,10 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={{
       headerShown: false,
-      tabBarActiveTintColor: colors.tealDark,
+      tabBarActiveTintColor: colors.primary,
       tabBarInactiveTintColor: colors.muted,
-      tabBarStyle: { height: 80, paddingTop: 7, paddingBottom: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant, backgroundColor: colors.surfaceContainer, elevation: 0 },
-      tabBarItemStyle: { marginHorizontal: 3, marginVertical: 3, borderRadius: 16, elevation: 0, shadowOpacity: 0 },
+      tabBarStyle: { height: 64, paddingTop: 4, paddingBottom: 4, borderTopWidth: 1, borderTopColor: colors.outlineVariant, backgroundColor: colors.surface, elevation: 0 },
+      tabBarItemStyle: { marginHorizontal: 2, marginVertical: 2, borderRadius: 10, elevation: 0, shadowOpacity: 0 },
       tabBarActiveBackgroundColor: 'transparent',
       tabBarButton: props => {
         const { ref, ...buttonProps } = props;
@@ -33,17 +33,17 @@ export default function TabLayout() {
  * that matches the other tabs' aesthetic and avoids emoji-presentation color.
  */
 function TabIcon({ symbol, color, focused }: { symbol: string; color: ColorValue; focused: boolean }) {
+  const { colors } = useAppTheme();
   return <View
     accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants"
-    style={[styles.iconIndicator, focused && styles.iconIndicatorActive]}
+    style={[styles.iconIndicator, focused && { backgroundColor: colors.primary }]}
   >
-    <Text style={{ color, fontSize: 21, lineHeight: 24, fontWeight: '600' }}>{symbol}</Text>
+    <Text style={{ color: focused ? colors.onPrimary : color, fontSize: 19, lineHeight: 22, fontWeight: '700' }}>{symbol}</Text>
   </View>;
 }
 
 const styles = StyleSheet.create({
   tabBarButton: { backgroundColor: 'transparent', borderWidth: 0, outlineWidth: 0, outlineColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, minHeight: 44, justifyContent: 'center' },
-  iconIndicator: { width: 60, height: 36, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  iconIndicatorActive: { backgroundColor: 'transparent' },
+  iconIndicator: { width: 52, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 });

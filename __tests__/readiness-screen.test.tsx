@@ -57,6 +57,10 @@ beforeEach(async () => {
   jest.clearAllMocks();
 });
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 const FACTOR_LABELS = [
   'Checklist progress',
   'Have what you need',
@@ -121,6 +125,8 @@ describe('readiness screen (F09)', () => {
   });
 
   it('shows the hurricane-season card for a US/FL household in season', async () => {
+    // Pin the clock to October, inside the Atlantic hurricane season window.
+    jest.useFakeTimers({ now: new Date('2026-10-15T12:00:00.000Z') });
     await seedPlan({ household: { ...DEFAULT_PROFILE_PLAN.household, country: 'US', state: 'FL' } });
     await renderReadiness();
 
@@ -134,6 +140,8 @@ describe('readiness screen (F09)', () => {
   it('praises the all-clear state when every factor is worked', async () => {
     // The seed mirrors the "maxes out every factor" fixture from the
     // readiness model unit tests, so the screen renders its no-gaps state.
+    // Recency dates are relative to today so the drill and zone stay fresh.
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
     await seedPlan({
       tasks: DEFAULT_TASKS.map(task => ({ ...task, done: true })),
       inventory: {
@@ -141,9 +149,9 @@ describe('readiness screen (F09)', () => {
           water: { itemId: 'water', owned: true, quantityOwned: 14, purchasedAt: null, expiresAt: null, note: '' },
           food: { itemId: 'food', owned: true, quantityOwned: 14, purchasedAt: null, expiresAt: null, note: '' },
         },
-        lastRotationAt: '2026-10-19T12:00:00.000Z',
+        lastRotationAt: daysAgo(10),
       },
-      zone: { value: 'Zone C', source: 'manual', county: '', verifiedAt: '2026-10-19T12:00:00.000Z', notes: '', sourceUrl: '', country: 'US' },
+      zone: { value: 'Zone C', source: 'manual', county: '', verifiedAt: daysAgo(10), notes: '', sourceUrl: '', country: 'US' },
       goBags: { bags: [{
         id: 'bag-1', name: 'Personal go-bag', owner: '', location: '', template: 'personal',
         itemIds: ['water', 'food'], packed: { water: true, food: true }, note: '', createdAt: '',
@@ -155,7 +163,7 @@ describe('readiness screen (F09)', () => {
         checkIn: { who: 'Ben', everyHours: 24, method: 'text', fallback: '' },
         backup: { contact: 'Ana', method: '', note: '' },
       },
-      drills: { results: [{ id: 'dr-1', drillId: 'power-outage', completedAt: '2026-10-19T12:00:00.000Z', durationSeconds: 60, answers: {}, suggestedTasks: [] }] },
+      drills: { results: [{ id: 'dr-1', drillId: 'power-outage', completedAt: daysAgo(10), durationSeconds: 60, answers: {}, suggestedTasks: [] }] },
     });
     await renderReadiness();
 

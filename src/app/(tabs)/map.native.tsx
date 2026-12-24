@@ -76,7 +76,7 @@ function countyPdfUrl(county: string) {
 async function downloadPdf(url: string, filename: string) {
   let response: Response;
   try {
-    response = await httpFetch(url, { timeoutMs: 60_000, userAgent: 'StormReady/1.1 (county evacuation map)' });
+    response = await httpFetch(url, { timeoutMs: 60_000, userAgent: 'StormReady/1.2 (county evacuation map)' });
   } catch {
     throw new Error('County evacuation map is unavailable.');
   }
@@ -216,7 +216,7 @@ export default function MapScreen() {
       id: HEADER_ID,
       match: 'tiles\\.openfreemap\\.org',
       name: 'User-Agent',
-      value: 'StormReady/1.1 (OpenFreeMap mobile map)',
+      value: 'StormReady/1.2 (OpenFreeMap mobile map)',
     });
     OfflineManager.setTileCountLimit(MAX_TILES);
     OfflineManager.setProgressEventThrottle(700);

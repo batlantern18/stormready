@@ -40,7 +40,7 @@ async function findUsShelters(place: ShelterSearchPlace): Promise<Shelter[]> {
     try {
       data = await httpJson(`${FEMA_OPEN_SHELTERS}?${params.toString()}`, {
         timeoutMs: 20_000,
-        userAgent: 'StormReady/1.1 (FEMA shelter lookup)',
+        userAgent: 'StormReady/1.2 (FEMA shelter lookup)',
       });
     } catch {
       throw new Error('The FEMA shelter directory is unavailable.');
@@ -70,7 +70,7 @@ async function findMexicoShelters(place: ShelterSearchPlace): Promise<Shelter[]>
     data = await httpJson(`${OVERPASS}?data=${encodeURIComponent(query)}`, {
       timeoutMs: 30_000,
       retries: 1,
-      userAgent: 'StormReady/1.1 (community shelter lookup)',
+      userAgent: 'StormReady/1.2 (community shelter lookup)',
     });
   } catch {
     throw new Error('Community shelter listings are unavailable.');

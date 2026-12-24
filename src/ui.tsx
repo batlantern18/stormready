@@ -71,20 +71,22 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, m
   </View>;
 }
 
-export function Action({ title, onPress, kind = 'primary', small = false, disabled = false }: {
+export function Action({ title, onPress, kind = 'primary', small = false, disabled = false, onDark = false }: {
   title: string; onPress?: () => void; kind?: 'primary' | 'secondary' | 'quiet'; small?: boolean; disabled?: boolean;
+  /** High-contrast inverted action for the black hero cards. */
+  onDark?: boolean;
 }) {
-  const { dark } = useAppTheme();
+  const { dark, colors } = useAppTheme();
   const s = dark ? darkStyles : lightStyles;
   return <MotionPressable
     accessibilityRole="button"
     accessibilityState={{ disabled }}
     disabled={disabled}
     onPress={onPress}
-    android_ripple={kind === 'primary' ? { color: 'rgba(255,255,255,0.18)' } : { color: 'rgba(0,107,94,0.10)' }}
-    style={[s.action, kind === 'primary' ? s.primary : kind === 'secondary' ? s.secondary : s.quiet, small && s.actionSmall, disabled && s.actionDisabled]}
+    android_ripple={kind === 'primary' ? { color: 'rgba(128,128,128,0.28)' } : { color: 'rgba(128,128,128,0.18)' }}
+    style={[s.action, onDark ? { backgroundColor: colors.lime } : kind === 'primary' ? s.primary : kind === 'secondary' ? s.secondary : s.quiet, small && s.actionSmall, disabled && s.actionDisabled]}
   >
-    <Text style={[s.actionText, kind !== 'primary' && s.actionTextTonal, small && s.actionTextSmall]}>{title}</Text>
+    <Text style={[s.actionText, onDark ? { color: colors.navy } : kind !== 'primary' && s.actionTextTonal, small && s.actionTextSmall]}>{title}</Text>
   </MotionPressable>;
 }
 
@@ -93,7 +95,8 @@ export function Pill({ children, tone = 'green', maxFontSizeMultiplier }: React.
   const s = dark ? darkStyles : lightStyles;
   const container = tone === 'amber' ? colors.warningContainer : tone === 'blue' ? colors.tertiaryContainer : colors.primaryContainer;
   const foreground = tone === 'amber' ? colors.warning : tone === 'blue' ? colors.tertiary : colors.primary;
-  return <View style={[s.pill, { backgroundColor: container }]}><Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.pillText, { color: foreground }]}>{children}</Text></View>;
+  const border = tone === 'amber' ? colors.warning : colors.outlineVariant;
+  return <View style={[s.pill, { backgroundColor: container, borderColor: border }]}><Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.pillText, { color: foreground }]}>{children}</Text></View>;
 }
 
 /**
@@ -127,12 +130,12 @@ export function ProgressBar({ value, max, label, tint, track }: {
     accessibilityRole="progressbar"
     accessibilityLabel={label}
     accessibilityValue={{ min: 0, max, now: value }}
-    style={[sharedStyles.progressTrack, { backgroundColor: track ?? 'rgba(255,255,255,0.20)' }]}
+    style={[sharedStyles.progressTrack, { backgroundColor: track ?? colors.surfaceContainerHigh }]}
   >
     <Animated.View
       style={[
         sharedStyles.progressFill,
-        { width: '100%', backgroundColor: tint ?? colors.primaryContainer, transformOrigin: 'left' },
+        { width: '100%', backgroundColor: tint ?? colors.primary, transformOrigin: 'left' },
         animatedFill,
       ]}
     />
@@ -176,7 +179,7 @@ export function ToggleRow({ title, detail, value, onPress, disabled }: {
   // The thumb travels on a spring so the switch reads as a physical object
   // being flicked rather than a picture being swapped.
   const travel = useSharedValue(value ? 1 : 0);
-  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: travel.get() * 20 }] }));
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: travel.get() * 18 }] }));
 
   useEffect(() => {
     const target = value ? 1 : 0;
@@ -244,45 +247,43 @@ export function Stepper({ label, detail, value, min, max, onChange }: {
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
-  page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 120, gap: 16 },
-  header: { gap: 9, marginBottom: 3 },
-  eyebrow: { fontSize: 12, lineHeight: 16, letterSpacing: 0.7, fontWeight: '700', color: colors.primary },
-  title: { fontSize: 32, letterSpacing: -0.8, fontWeight: '700', color: colors.onSurface, lineHeight: 39 },
-  subtitle: { color: colors.onSurfaceVariant, fontSize: 16, lineHeight: 23, maxWidth: 390 },
-  card: { backgroundColor: colors.surfaceContainerLowest, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: colors.outlineVariant, gap: 16, shadowColor: '#12251F', shadowOpacity: 0.045, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.onSurface },
-  body: { color: colors.onSurfaceVariant, fontSize: 14, lineHeight: 21 },
-  fieldGroup: { gap: 8, marginBottom: 14 },
-  input: { borderWidth: 1, borderColor: colors.outline, borderRadius: 12, backgroundColor: colors.surfaceContainerHighest, minHeight: 56, paddingHorizontal: 16, paddingVertical: 14, color: colors.onSurface, fontSize: 16 },
-  action: { minHeight: 48, paddingHorizontal: 22, paddingVertical: 13, borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  page: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 96, gap: 12 },
+  header: { gap: 6, marginBottom: 1 },
+  eyebrow: { fontSize: 10, lineHeight: 14, letterSpacing: 1.1, fontWeight: '800', color: colors.primary },
+  title: { fontSize: 27, lineHeight: 33, letterSpacing: -0.7, fontWeight: '800', color: colors.onSurface },
+  subtitle: { color: colors.onSurfaceVariant, fontSize: 14, lineHeight: 20, maxWidth: 390 },
+  card: { backgroundColor: colors.surfaceContainerLowest, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.outlineVariant, gap: 12 },
+  label: { fontSize: 13, lineHeight: 19, fontWeight: '700', color: colors.onSurface },
+  body: { color: colors.onSurfaceVariant, fontSize: 13, lineHeight: 19 },
+  fieldGroup: { gap: 6, marginBottom: 10 },
+  input: { borderWidth: 1, borderColor: colors.outline, borderRadius: 10, backgroundColor: colors.surfaceContainerLowest, minHeight: 46, paddingHorizontal: 12, paddingVertical: 10, color: colors.onSurface, fontSize: 15 },
+  action: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.secondaryContainer },
+  secondary: { backgroundColor: colors.secondaryContainer, borderWidth: 1, borderColor: colors.outlineVariant },
   quiet: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.outline },
-  actionSmall: { minHeight: 44, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 12 },
+  actionSmall: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
   actionDisabled: { opacity: 0.45 },
-  actionText: { fontSize: 14, lineHeight: 20, fontWeight: '600', letterSpacing: 0.1, color: colors.onPrimary },
+  actionText: { fontSize: 13, lineHeight: 18, fontWeight: '700', letterSpacing: 0.1, color: colors.onPrimary },
   actionTextTonal: { color: colors.onSecondaryContainer },
   actionTextSmall: { fontSize: 13 },
-  pill: { minHeight: 28, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, alignSelf: 'flex-start', justifyContent: 'center' },
-  progressTrack: { height: 7, borderRadius: 8, overflow: 'hidden' },
-  progressFill: { height: 7, borderRadius: 8 },
-  pillText: { fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 0.2 },
-  toggleRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
-  toggleDetail: { color: colors.onSurfaceVariant, fontSize: 12, lineHeight: 17 },
-  switchTrack: { width: 46, height: 28, borderRadius: 14, borderWidth: 1, padding: 3, justifyContent: 'center' },
-  switchThumb: { width: 20, height: 20, borderRadius: 10 },
-  stepper: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  stepperLabel: { color: colors.onSurface, fontSize: 14, fontWeight: '600' },
-  stepperDetail: { color: colors.onSurfaceVariant, fontSize: 12, lineHeight: 17 },
+  pill: { minHeight: 24, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, alignSelf: 'flex-start', justifyContent: 'center' },
+  pillText: { fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.5 },
+  toggleRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  toggleDetail: { color: colors.onSurfaceVariant, fontSize: 11, lineHeight: 16 },
+  switchTrack: { width: 42, height: 24, borderRadius: 12, borderWidth: 1, padding: 2, justifyContent: 'center' },
+  switchThumb: { width: 18, height: 18, borderRadius: 9 },
+  stepper: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
+  stepperLabel: { color: colors.onSurface, fontSize: 13, fontWeight: '700' },
+  stepperDetail: { color: colors.onSurfaceVariant, fontSize: 11, lineHeight: 16 },
   stepperControls: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stepperButton: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.outlineVariant },
+  stepperButton: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.outlineVariant },
   stepperButtonDisabled: { opacity: 0.4 },
-  stepperSymbol: { color: colors.primary, fontSize: 22, lineHeight: 25, fontWeight: '700' },
-  stepperValue: { minWidth: 38, textAlign: 'center', color: colors.onSurface, fontSize: 18, fontWeight: '800' },
+  stepperSymbol: { color: colors.primary, fontSize: 20, lineHeight: 24, fontWeight: '700' },
+  stepperValue: { minWidth: 34, textAlign: 'center', color: colors.onSurface, fontSize: 16, fontWeight: '800' },
 });
 const sharedStyles = StyleSheet.create({
-  progressTrack: { height: 7, borderRadius: 8, overflow: 'hidden' },
-  progressFill: { height: 7, borderRadius: 8 },
+  progressTrack: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: 6, borderRadius: 3 },
 });
 
 const lightStyles = createStyles(lightColors);

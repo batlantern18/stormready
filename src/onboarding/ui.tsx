@@ -61,19 +61,19 @@ export function FormError({ children }: React.PropsWithChildren) {
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
-  topbar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.outlineVariant },
-  progress: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  dot: { width: 18, height: 4, borderRadius: 2, backgroundColor: colors.outlineVariant },
+  topbar: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.outlineVariant },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  dot: { width: 16, height: 3, borderRadius: 1.5, backgroundColor: colors.outlineVariant },
   dotActive: { backgroundColor: colors.primary },
   stepText: { marginLeft: 5, color: colors.onSurfaceVariant, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
   skip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   skipText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  scroll: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 },
-  content: { gap: 16, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.1 },
-  title: { color: colors.onSurface, fontSize: 31, lineHeight: 37, fontWeight: '800', letterSpacing: -0.8 },
-  subtitle: { color: colors.onSurfaceVariant, fontSize: 16, lineHeight: 23 },
-  footer: { gap: 9, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === 'android' ? 14 : 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant, backgroundColor: colors.surface },
+  scroll: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 20 },
+  content: { gap: 12, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  eyebrow: { color: colors.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
+  title: { color: colors.onSurface, fontSize: 27, lineHeight: 33, fontWeight: '800', letterSpacing: -0.7 },
+  subtitle: { color: colors.onSurfaceVariant, fontSize: 14, lineHeight: 20 },
+  footer: { gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Platform.OS === 'android' ? 12 : 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant, backgroundColor: colors.surface },
   error: { color: colors.error, fontSize: 12, lineHeight: 17 },
 });
 

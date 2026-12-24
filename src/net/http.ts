@@ -227,16 +227,6 @@ export async function httpJson<T>(url: string, options: HttpOptions = {}): Promi
   }
 }
 
-export async function httpText(url: string, options: HttpOptions = {}): Promise<string> {
-  const response = await httpFetch(url, options);
-  return response.text();
-}
-
-export async function httpArrayBuffer(url: string, options: HttpOptions = {}): Promise<ArrayBuffer> {
-  const response = await httpFetch(url, options);
-  return response.arrayBuffer();
-}
-
 /** Maps a caught request error to a calm, user-facing sentence. */
 export function networkErrorMessage(error: unknown, fallback = 'Could not reach the service. Check your connection and try again.') {
   return error instanceof Error && error.message ? error.message : fallback;

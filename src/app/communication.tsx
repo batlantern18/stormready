@@ -185,11 +185,11 @@ export default function Communication() {
     </Card>
 
     <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
-      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 17 }}>{t('comms.card.title')}</Text>
-      <Body style={{ color: '#C3D7CE' }}>{t('comms.card.body')}</Body>
-      <Body style={{ color: '#C3D7CE', fontSize: 12 }}>{t('comms.card.zone', { zone: zoneLine || t('comms.card.noZone') })}</Body>
-      <Action title={t('comms.share.action')} onPress={() => void shareCard()} />
-      <Body style={{ color: '#C3D7CE', fontSize: 11 }}>{t('comms.share.note')}</Body>
+      <Text style={{ color: colors.lime, fontWeight: '800', fontSize: 16 }}>{t('comms.card.title')}</Text>
+      <Body style={{ color: colors.forestMuted }}>{t('comms.card.body')}</Body>
+      <Body style={{ color: colors.forestMuted, fontSize: 12 }}>{t('comms.card.zone', { zone: zoneLine || t('comms.card.noZone') })}</Body>
+      <Action title={t('comms.share.action')} onDark onPress={() => void shareCard()} />
+      <Body style={{ color: colors.forestMuted, fontSize: 11 }}>{t('comms.share.note')}</Body>
     </Card>
   </Page>;
 }

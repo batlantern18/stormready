@@ -137,12 +137,12 @@ export default function DrillRun() {
       />
 
       <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
-        <Text style={{ color: '#B5F1E4', fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>{t('drill.debrief.scoreTag')}</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '800' }}>
+        <Text style={{ color: colors.forestMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>{t('drill.debrief.scoreTag')}</Text>
+        <Text style={{ color: colors.lime, fontSize: 22, fontWeight: '800' }}>
           {t('drill.debrief.score', { ready: score.ready, total: score.total })}
         </Text>
-        <Body style={{ color: '#C3D7CE' }}>{t('drill.debrief.score.copy', { count: score.total - score.ready })}</Body>
-        {score.skipped ? <Body style={{ color: '#C3D7CE', fontSize: 12 }}>{t('drill.debrief.skipped', { count: score.skipped })}</Body> : null}
+        <Body style={{ color: colors.forestMuted }}>{t('drill.debrief.score.copy', { count: score.total - score.ready })}</Body>
+        {score.skipped ? <Body style={{ color: colors.forestMuted, fontSize: 12 }}>{t('drill.debrief.skipped', { count: score.skipped })}</Body> : null}
       </Card>
 
       {notYet.length ? <Card>

@@ -2,30 +2,44 @@ import React, { createContext, createElement, useCallback, useContext, useEffect
 import { keys, type LocalePreference } from './storage/keys';
 import { load, save } from './storage/store';
 
+/**
+ * Compact monochrome design system: crisp black, white, and neutral grays with
+ * a single restrained amber used only for warnings. Legacy semantic token names
+ * are kept so every screen shares one palette (and both palettes keep the same
+ * WCAG AA text / 3:1 control contrast).
+ *
+ * Role map:
+ *  - primary, teal, tealDark, ink, blue  → black (light) / white (dark)
+ *  - navy                                → dark inverted hero surface (both modes)
+ *  - lime, onPrimary on navy             → white text/tint on hero surfaces
+ *  - forestMuted, muted, onSurfaceVariant→ secondary text
+ *  - mint, sand, soft                    → subtle neutral card fills
+ *  - amber, amberBg, warning             → muted warning semantics only
+ */
 export const lightColors = {
-  primary: '#006B5E', onPrimary: '#FFFFFF', primaryContainer: '#B5F1E4', onPrimaryContainer: '#00201B',
-  secondary: '#4A635E', onSecondary: '#FFFFFF', secondaryContainer: '#CDE8E0', onSecondaryContainer: '#06201B',
-  tertiary: '#3D617B', onTertiary: '#FFFFFF', tertiaryContainer: '#C7E7FF', error: '#BA1A1A', onError: '#FFFFFF',
-  surface: '#F8FAF7', onSurface: '#191D1B', onSurfaceVariant: '#404945', surfaceContainerLowest: '#FFFFFF',
-  surfaceContainerLow: '#F1F4F1', surfaceContainer: '#EAEEEB', surfaceContainerHigh: '#E4E9E5',
-  surfaceContainerHighest: '#DEE4E0', outline: '#707A75', outlineVariant: '#C0CBC5', inverseSurface: '#2E3230',
-  inverseOnSurface: '#EFF1EE', warning: '#795900', warningContainer: '#FFDF9E', success: '#176B4A',
-  ink: '#191D1B', teal: '#006B5E', tealDark: '#00574D', mint: '#CDE8E0', paper: '#FFFFFF', canvas: '#F8FAF7',
-  muted: '#59635E', line: '#C0CBC5', amber: '#795900', amberBg: '#FFDF9E', red: '#BA1A1A', blue: '#3D617B',
-  navy: '#123E37', soft: '#F1F4F1', lime: '#B5F1E4', forestMuted: '#CDE8E0', sand: '#F7F2E7',
+  primary: '#0A0A0A', onPrimary: '#FFFFFF', primaryContainer: '#E8E8E8', onPrimaryContainer: '#0A0A0A',
+  secondary: '#2B2B2B', onSecondary: '#FFFFFF', secondaryContainer: '#EDEDED', onSecondaryContainer: '#0A0A0A',
+  tertiary: '#0A0A0A', onTertiary: '#FFFFFF', tertiaryContainer: '#EAEAEA', error: '#B42318', onError: '#FFFFFF',
+  surface: '#FFFFFF', onSurface: '#0A0A0A', onSurfaceVariant: '#525252', surfaceContainerLowest: '#FFFFFF',
+  surfaceContainerLow: '#F6F6F6', surfaceContainer: '#F1F1F1', surfaceContainerHigh: '#E9E9E9',
+  surfaceContainerHighest: '#E2E2E2', outline: '#595959', outlineVariant: '#D4D4D4', inverseSurface: '#0A0A0A',
+  inverseOnSurface: '#FFFFFF', warning: '#8A5A00', warningContainer: '#FBF1DE', success: '#0A0A0A',
+  ink: '#0A0A0A', teal: '#0A0A0A', tealDark: '#0A0A0A', mint: '#F3F3F3', paper: '#FFFFFF', canvas: '#FFFFFF',
+  muted: '#525252', line: '#D4D4D4', amber: '#8A5A00', amberBg: '#FBF1DE', red: '#B42318', blue: '#0A0A0A',
+  navy: '#0D0D0D', soft: '#F6F6F6', lime: '#FFFFFF', forestMuted: '#B8B8B8', sand: '#F7F7F7',
 } as const;
 
 export const darkColors: Record<keyof typeof lightColors, string> = {
-  primary: '#8DD8C8', onPrimary: '#00372F', primaryContainer: '#005047', onPrimaryContainer: '#B5F1E4',
-  secondary: '#B3CCC5', onSecondary: '#203530', secondaryContainer: '#354B45', onSecondaryContainer: '#CDE8E0',
-  tertiary: '#A9CBE5', onTertiary: '#183247', tertiaryContainer: '#28485E', error: '#FFB4AB', onError: '#690005',
-  surface: '#111714', onSurface: '#E0E5E1', onSurfaceVariant: '#C0C9C3', surfaceContainerLowest: '#0D120F',
-  surfaceContainerLow: '#171E1A', surfaceContainer: '#1B231F', surfaceContainerHigh: '#252D29',
-  surfaceContainerHighest: '#303934', outline: '#89948E', outlineVariant: '#414B45', inverseSurface: '#E0E5E1',
-  inverseOnSurface: '#2E3230', warning: '#E7C36B', warningContainer: '#594500', success: '#8ED5AE',
-  ink: '#E0E5E1', teal: '#8DD8C8', tealDark: '#A3E6D7', mint: '#263C35', paper: '#171E1A', canvas: '#111714',
-  muted: '#B0BAB4', line: '#414B45', amber: '#E7C36B', amberBg: '#594500', red: '#FFB4AB', blue: '#A9CBE5',
-  navy: '#102E29', soft: '#171E1A', lime: '#B5F1E4', forestMuted: '#CDE8E0', sand: '#28271F',
+  primary: '#FFFFFF', onPrimary: '#0A0A0A', primaryContainer: '#262626', onPrimaryContainer: '#F5F5F5',
+  secondary: '#D4D4D4', onSecondary: '#0A0A0A', secondaryContainer: '#202020', onSecondaryContainer: '#F5F5F5',
+  tertiary: '#FFFFFF', onTertiary: '#0A0A0A', tertiaryContainer: '#242424', error: '#FF8A80', onError: '#3B0000',
+  surface: '#0A0A0A', onSurface: '#F5F5F5', onSurfaceVariant: '#A8A8A8', surfaceContainerLowest: '#000000',
+  surfaceContainerLow: '#141414', surfaceContainer: '#1A1A1A', surfaceContainerHigh: '#222222',
+  surfaceContainerHighest: '#2C2C2C', outline: '#8A8A8A', outlineVariant: '#363636', inverseSurface: '#F5F5F5',
+  inverseOnSurface: '#0A0A0A', warning: '#F5C769', warningContainer: '#36290D', success: '#FFFFFF',
+  ink: '#F5F5F5', teal: '#FFFFFF', tealDark: '#F5F5F5', mint: '#171717', paper: '#141414', canvas: '#0A0A0A',
+  muted: '#A8A8A8', line: '#363636', amber: '#F5C769', amberBg: '#36290D', red: '#FF8A80', blue: '#FFFFFF',
+  navy: '#212121', soft: '#141414', lime: '#FFFFFF', forestMuted: '#C4C4C4', sand: '#161616',
 };
 
 export type Palette = typeof lightColors;

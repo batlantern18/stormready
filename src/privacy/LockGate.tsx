@@ -117,10 +117,10 @@ function LockKey({ label, onPress, colors }: { label: string; onPress: () => voi
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', zIndex: 999, elevation: 999, padding: 24 },
-  sheet: { width: '100%', maxWidth: 340, gap: 14, alignItems: 'center' },
-  dots: { flexDirection: 'row', gap: 12, marginVertical: 4 },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5 },
-  pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
-  key: { width: 64, height: 56, borderRadius: 16, fontSize: 22, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', lineHeight: 54 },
+  sheet: { width: '100%', maxWidth: 320, gap: 10, alignItems: 'center' },
+  dots: { flexDirection: 'row', gap: 10, marginVertical: 2 },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
+  pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  key: { width: 60, height: 48, borderRadius: 10, fontSize: 20, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', lineHeight: 46 },
   actions: { width: 220 },
 });

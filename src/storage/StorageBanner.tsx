@@ -35,9 +35,9 @@ export function StorageBanner() {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, zIndex: 100 },
-  banner: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 5, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  banner: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 4 },
   title: { fontSize: 12, fontWeight: '800', letterSpacing: 0.3 },
   message: { fontSize: 12, lineHeight: 17 },
-  dismiss: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 3, borderWidth: 1, borderRadius: 9, paddingHorizontal: 10, paddingVertical: 5 },
+  dismiss: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 2, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
   dismissText: { fontSize: 11, fontWeight: '700' },
 });

@@ -32,8 +32,8 @@ export default function ReadyStep() {
     <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 5 }}>
-          <Text style={styles.eyebrow}>HOUSEHOLD</Text>
-          <Text style={styles.title}>{householdSummary(plan.household)}</Text>
+          <Text style={[styles.eyebrow, { color: colors.forestMuted }]}>HOUSEHOLD</Text>
+          <Text style={[styles.title, { color: colors.lime }]}>{householdSummary(plan.household)}</Text>
         </View>
         <Pill tone="green">SAVED LOCALLY</Pill>
       </Row>
@@ -76,9 +76,9 @@ export default function ReadyStep() {
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { color: '#B5F1E4', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  title: { color: '#FFFFFF', fontSize: 22, lineHeight: 28, fontWeight: '800', letterSpacing: -0.4 },
-  summaryRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  title: { fontSize: 19, lineHeight: 25, fontWeight: '800', letterSpacing: -0.4 },
+  summaryRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 3 },
   label: { fontSize: 14, fontWeight: '800' },
   detail: { fontSize: 12, lineHeight: 17 },
   value: { fontSize: 22, fontWeight: '900' },

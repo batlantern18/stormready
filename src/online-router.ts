@@ -44,7 +44,7 @@ export async function fetchOnlineDrivingRoute(origin: RoutePoint, destination: R
     bodyTimeoutMs: 20_000,
     maxBytes: 4 * 1024 * 1024,
     retries: 0,
-    userAgent: 'StormReady/1.1 (route fallback)',
+    userAgent: 'StormReady/1.2 (route fallback)',
   });
   const result = response.code === 'Ok' ? response.routes?.[0] : undefined;
   const coordinatesOut = result?.geometry?.coordinates;

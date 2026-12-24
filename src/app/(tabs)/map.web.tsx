@@ -18,7 +18,7 @@ async function findAddress(address: string): Promise<SearchPlace> {
     results = await httpJson(url, {
       headers: { 'Accept-Language': 'en' },
       timeoutMs: 20_000,
-      userAgent: 'StormReady/1.1 (address lookup)',
+      userAgent: 'StormReady/1.2 (address lookup)',
     });
   } catch {
     throw new Error('Address lookup is unavailable. Try again in a moment.');

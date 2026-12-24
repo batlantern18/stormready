@@ -1,55 +1,38 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
-
-## Agent skills
-
-### Issue tracker
-
-Issues tracked as GitHub issues via the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Five canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `GLOSSARY.md` at root, `docs/adr/` for decisions. See `docs/agents/domain.md`.
-
-## Expo has changed — do not trust your training data
-
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+This is an Expo/React Native app. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+Use `bunx` instead of `npx` if `bun.lock` is present. Always use `npx expo install <package>` to add SDK-compatible dependencies.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
+npx expo start              # dev server
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
+npm test                    # Jest suite
+npx expo-doctor             # diagnose dependency/config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
 Run lint and typecheck before declaring any task done.
 
-## Navigation & Routing
+## Expo APIs
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+Check the `expo` major version in `package.json` before touching Expo, EAS, or React Native APIs. Fetch matching versioned docs at `https://docs.expo.dev/versions/v<major>.0.0/` and `https://docs.expo.dev/llms.txt`; do not answer from memory.
+
+## Navigation & routing
+
+Use **Expo Router**. Routes live in `src/app/`; `_layout.tsx` files define navigators. Keep components, hooks, and utils outside `src/app/`. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`. Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+Use EAS for cloud builds, signing, submission, and OTA updates: `npx eas-cli@latest build|submit|update` (`bunx eas-cli` in Bun projects). Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- `ios/` and `android/` are generated (Continuous Native Generation). Configure native behavior in `app.json` and config plugins; never edit them by hand.
+- Expo Go only bundles its own native modules. Libraries with native code need a development build: `npx expo run:ios|android` or `eas build --profile development`.
+- Prefer recommended Expo modules and check available skills before adding dependencies: https://docs.expo.dev/versions/latest/index.md
+
+## Repo docs
+
+Issues use GitHub via `gh` ([`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md)); canonical labels are in [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md). Domain terms live in [`GLOSSARY.md`](GLOSSARY.md) and decisions in [`docs/adr/`](docs/adr/); see [`docs/agents/domain.md`](docs/agents/domain.md).

@@ -37,12 +37,12 @@ export default function LanguageStep() {
     <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 5 }}>
-          <Text style={styles.cardTitle}>{t('onboarding.language.card.title')}</Text>
-          <Text style={styles.cardSubtitle}>{t('onboarding.language.card.subtitle')}</Text>
+          <Text style={[styles.cardTitle, { color: colors.lime }]}>{t('onboarding.language.card.title')}</Text>
+          <Text style={[styles.cardSubtitle, { color: colors.forestMuted }]}>{t('onboarding.language.card.subtitle')}</Text>
         </View>
         <Pill tone="green">SAVED ON DEVICE</Pill>
       </Row>
-      <Body style={{ color: '#C3D7CE' }}>{t('onboarding.language.card.body')}</Body>
+      <Body style={{ color: colors.forestMuted }}>{t('onboarding.language.card.body')}</Body>
     </Card>
 
     <View style={{ gap: 10 }}>
@@ -67,9 +67,9 @@ export default function LanguageStep() {
 }
 
 const styles = StyleSheet.create({
-  cardTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 },
-  cardSubtitle: { color: '#B5F1E4', fontSize: 12 },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 16, borderWidth: 1 },
+  cardTitle: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  cardSubtitle: { fontSize: 12 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 11, borderRadius: 10, borderWidth: 1 },
   choiceTitle: { fontSize: 14 },
   choiceDetail: { fontSize: 12 },
   footerNote: { fontSize: 12, textAlign: 'center' },

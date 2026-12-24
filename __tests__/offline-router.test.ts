@@ -177,7 +177,7 @@ describe('offline downloads', () => {
     const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
     expect(url).toBe(overpassMirrorUrls()[0]);
     expect(init.method).toBe('POST');
-    expect(init.headers['User-Agent']).toContain('StormReady/1.1');
+    expect(init.headers['User-Agent']).toContain('StormReady/1.2');
     expect(decodeURIComponent(init.body)).toContain('-1,-1,1,1');
   });
 

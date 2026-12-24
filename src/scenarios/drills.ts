@@ -106,8 +106,4 @@ export const DRILLS: DrillDefinition[] = [
   },
 ];
 
-export const DRILL_TITLE: Record<string, string> = Object.fromEntries(
-  DRILLS.map(drill => [drill.id, drill.title]),
-);
-
 export type { DrillSuggestedTask };

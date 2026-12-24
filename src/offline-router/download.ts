@@ -232,7 +232,7 @@ export async function downloadOfflineRoadNetwork(bounds: RouteBounds, options: R
         // answer finishes, and a slow mirror must not hold the tile open.
         bodyTimeoutMs: timeoutMs,
         retries: options.retries ?? 1,
-        userAgent: 'StormReady/1.1 (offline map data)',
+        userAgent: 'StormReady/1.2 (offline map data)',
         signal: options.signal,
         maxBytes: MAX_NETWORK_BYTES,
       });

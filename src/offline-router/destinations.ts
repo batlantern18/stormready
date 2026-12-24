@@ -80,7 +80,7 @@ async function fetchDestinationIndexTile(
           timeoutMs: remaining,
           bodyTimeoutMs: remaining,
           retries: 0,
-          userAgent: 'StormReady/1.1 (offline map data)',
+          userAgent: 'StormReady/1.2 (offline map data)',
           signal: options.signal,
           maxBytes: DESTINATION_INDEX_MAX_BYTES,
         });

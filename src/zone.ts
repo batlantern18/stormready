@@ -22,7 +22,7 @@ export async function lookupEvacuationZone(latitude: number, longitude: number):
   try {
     data = await httpJson(`${FLORIDA_EVACUATION_ZONES}?${params.toString()}`, {
       timeoutMs: 20_000,
-      userAgent: 'StormReady/1.1 (Florida zone lookup)',
+      userAgent: 'StormReady/1.2 (Florida zone lookup)',
     });
   } catch {
     throw new Error('Florida evacuation zone lookup is unavailable.');

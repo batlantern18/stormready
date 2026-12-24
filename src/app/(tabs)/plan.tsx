@@ -109,8 +109,8 @@ export default function MyPlan() {
   return <Page>
     <Header eyebrow="Your household plan" title="Make room for peace of mind." subtitle="A few practical details help turn preparedness into a plan that fits your household." />
     <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
-      <Row><View style={{ gap: 4 }}><Text style={{ color: colors.lime, fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>YOUR CHECKLIST</Text><Text style={{ color: '#fff', fontSize: 20, fontWeight: '800' }}>{done} of {visible.length} steps complete</Text></View><Text style={{ color: '#fff', fontSize: 25, fontWeight: '800' }}>{percent}%</Text></Row>
-      <ProgressBar value={done} max={visible.length} label="Checklist progress" tint={colors.lime} />
+      <Row><View style={{ gap: 4 }}><Text style={{ color: colors.forestMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>YOUR CHECKLIST</Text><Text style={{ color: colors.lime, fontSize: 18, fontWeight: '800' }}>{done} of {visible.length} steps complete</Text></View><Text style={{ color: colors.lime, fontSize: 22, fontWeight: '800' }}>{percent}%</Text></Row>
+      <ProgressBar value={done} max={visible.length} label="Checklist progress" tint={colors.lime} track="rgba(255,255,255,0.22)" />
       <Text style={{ color: colors.forestMuted, fontSize: 12, lineHeight: 18 }}>Your progress saves automatically and stays on this device.</Text>
     </Card>
 
@@ -228,9 +228,9 @@ export default function MyPlan() {
     </Card>
 
     <Card><Row><View style={{ flex: 1, gap: 3 }}><Label>Preparedness checklist</Label><Body>Small steps add up. Tap to mark one complete.</Body></View><Pill>{done} / {visible.length}</Pill></Row>
-      {visible.map((task, index) => <Pressable key={task.id} accessibilityRole="checkbox" accessibilityLabel={task.title} accessibilityHint={task.detail} accessibilityState={{ checked: task.done }} onPress={() => plan.toggleTask(task.id)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14, borderTopWidth: index ? 1 : 0, borderColor: colors.line }, pressed && { opacity: 0.76 }]}>
-        <View style={{ width: 25, height: 25, marginTop: 1, borderRadius: 9, borderWidth: 1.5, borderColor: task.done ? colors.teal : colors.line, backgroundColor: task.done ? colors.teal : colors.paper, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onPrimary, fontWeight: '900', fontSize: 14 }}>{task.done ? '✓' : ''}</Text></View>
-        <View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 14, fontWeight: '800', color: task.done ? colors.muted : colors.ink }}>{task.title}</Text><Text style={{ fontSize: 12, lineHeight: 18, color: colors.muted }}>{task.detail}</Text></View>
+      {visible.map((task, index) => <Pressable key={task.id} accessibilityRole="checkbox" accessibilityLabel={task.title} accessibilityHint={task.detail} accessibilityState={{ checked: task.done }} onPress={() => plan.toggleTask(task.id)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: colors.line }, pressed && { opacity: 0.76 }]}>
+        <View style={{ width: 24, height: 24, marginTop: 1, borderRadius: 6, borderWidth: 1.5, borderColor: task.done ? colors.teal : colors.outline, backgroundColor: task.done ? colors.teal : colors.paper, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.onPrimary, fontWeight: '900', fontSize: 13 }}>{task.done ? '✓' : ''}</Text></View>
+        <View style={{ flex: 1, gap: 3 }}><Text style={{ fontSize: 13, fontWeight: '700', color: task.done ? colors.muted : colors.ink }}>{task.title}</Text><Text style={{ fontSize: 12, lineHeight: 17, color: colors.muted }}>{task.detail}</Text></View>
       </Pressable>)}
     </Card>
 
@@ -278,8 +278,8 @@ export default function MyPlan() {
 function GuideSection({ title, subtitle, content }: { title: string; subtitle: string; content: string }) {
   const { colors } = useAppTheme();
   const [expanded, setExpanded] = useState(false);
-  return <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(v => !v)} style={({ pressed }) => ({ backgroundColor: colors.paper, borderRadius: 19, padding: 17, borderWidth: 1, borderColor: colors.line, opacity: pressed ? 0.86 : 1, gap: expanded ? 10 : 3 })}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><View style={{ flex: 1, gap: 3 }}><Text style={{ color: colors.ink, fontWeight: '800', fontSize: 15 }}>{title}</Text><Text style={{ color: colors.muted, fontSize: 12 }}>{subtitle}</Text></View><Text style={{ color: colors.teal, fontSize: 20, fontWeight: '700' }}>{expanded ? '−' : '+'}</Text></View>
+  return <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(v => !v)} style={({ pressed }) => ({ backgroundColor: colors.paper, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.line, opacity: pressed ? 0.86 : 1, gap: expanded ? 8 : 2 })}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Text style={{ color: colors.ink, fontWeight: '800', fontSize: 14 }}>{title}</Text><Text style={{ color: colors.muted, fontSize: 12 }}>{subtitle}</Text></View><Text style={{ color: colors.teal, fontSize: 20, fontWeight: '700' }}>{expanded ? '−' : '+'}</Text></View>
     {expanded ? <Animated.View entering={FadeIn.duration(120).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, paddingTop: 5 }}>{content}</Text>
     </Animated.View> : null}
