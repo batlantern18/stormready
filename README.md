@@ -88,7 +88,7 @@ Implemented natively:
 - Settings for light/dark appearance, language, weekly and monthly planning reminders, medication refill reminders, plan export/import, and QR transfer.
 - Offline OpenFreeMap/MapLibre vector basemaps in light and dark styles, including saved streets, labels, and place details, plus OpenStreetMap road data and an offline address/place index. Routing uses on-device A* and foreground turn-by-turn progress with off-route detection.
 
-The supply recommendations are currently a small native catalog with household-size estimates. Many feature flows have English and Spanish copy, but the full app is not yet translated.
+The supply recommendations are currently a small native catalog with household-size estimates. All active screens have English and Spanish copy.
 
 The Prepare, Map, and Updates toolbar icons use the MIT-licensed HeroIcons v1 Outline set via [svgicons.com](https://svgicons.com/icon-set/heroicons-outline-svg-icons): [clipboard-check](https://svgicons.com/icon/76822/clipboard-check), [location-marker](https://svgicons.com/icon/76945/location-marker), and [bell-alert](https://svgicons.com/icon/76773/bell-alert). The Settings and Home icons use the Material icon set.
 
