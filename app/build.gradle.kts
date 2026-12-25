@@ -16,11 +16,6 @@ android {
     versionName = "1.3.0"
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64") }
   }
-  signingConfigs {
-    getByName("debug") {
-      storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
-    }
-  }
   buildTypes {
     release {
       signingConfig = signingConfigs.getByName("debug")
