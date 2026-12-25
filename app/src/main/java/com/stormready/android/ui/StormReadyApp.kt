@@ -267,10 +267,11 @@ fun StormReadyApp(model: StormReadyViewModel, onFirstUsableFrame: () -> Unit) {
 
 @Composable
 private fun StartupShell() {
+  val s = LocalStrings.current
   Column(Modifier.fillMaxSize().background(Paper).statusBarsPadding().padding(22.dp)) {
     Text("STORMREADY", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
     Spacer(Modifier.height(22.dp))
-    Text("Your household plan", fontSize = 29.sp, fontWeight = FontWeight.Bold, color = Ink)
+    Text(s.t("Your household plan", "El plan de tu hogar"), fontSize = 29.sp, fontWeight = FontWeight.Bold, color = Ink)
     Spacer(Modifier.height(12.dp))
     Box(Modifier.fillMaxWidth().height(110.dp).background(Color(0xFFEAEAE5), RoundedCornerShape(16.dp)))
     Spacer(Modifier.height(12.dp))
@@ -444,8 +445,8 @@ private fun HomeScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifie
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
           Eyebrow(s.t("STORMREADY · HOUSEHOLD PLAN", "STORMREADY · PLAN FAMILIAR"))
-          Text(s.t("Ready for what comes.", "Prepárate para lo que venga."), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink, lineHeight = 35.sp)
-          Text(s.t("A practical plan for your household, kept private on this device.", "Un plan práctico para tu hogar, guardado en este dispositivo."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 7.dp))
+          Text(s.t("Protect your household", "Protege a tu hogar"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink, lineHeight = 35.sp)
+          Text(s.t("A practical plan for your household. It stays private on this device.", "Un plan práctico para tu hogar. Se queda en este dispositivo."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 7.dp))
         }
         IconButton(onClick = { open(Destination.Settings) }, modifier = Modifier.padding(start = 4.dp)) {
           Icon(
@@ -525,7 +526,7 @@ private fun PrepareScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
     item {
       Eyebrow(s.t("PREPARE", "PREPARACIÓN"))
       Text(s.t("The household plan", "El plan del hogar"), color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-      Text(s.t("Small steps now make decisions easier under pressure.", "Los pasos pequeños facilitan las decisiones bajo presión."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
+      Text(s.t("Set up your household details and work through the checklist.", "Completa los datos de tu hogar y avanza en la lista."), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
       AppCard {
         Eyebrow(s.t("HOUSEHOLD", "HOGAR"))
         CounterRow(s.t("People", "Personas"), plan.people, 1, 20) { model.setHousehold(people = it) }
@@ -738,14 +739,14 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
   val snapshot = plan.alertSnapshot
   LazyColumn(modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 112.dp)) {
     item {
-      Eyebrow("WEATHER & SAFETY")
-      Text("Know what’s happening nearby.", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
+      Eyebrow(s.t("WEATHER & SAFETY", "CLIMA Y SEGURIDAD"))
+      Text(s.t("Check local alerts", "Consulta alertas locales"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
       Text(s.t("Check U.S. National Weather Service alerts from your saved home address or current location, or open official Mexico sources.", "Consulta alertas del Servicio Meteorológico Nacional de EE. UU. desde tu dirección de casa guardada o ubicación actual, o abre fuentes oficiales de México."), color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 5.dp, bottom = 10.dp))
       AppCard {
-        Eyebrow("LIVE ALERT CHECK")
-        Text(s.t("This uses your saved home address. It is sent to OpenStreetMap’s Nominatim service to find coordinates, then to the U.S. National Weather Service for active alerts. The alert snapshot and coordinates stay on this device.", "Esto usa tu dirección de casa guardada. Se envía a OpenStreetMap Nominatim para encontrar coordenadas y luego al Servicio Meteorológico Nacional de EE. UU. para alertas activas. La instantánea y las coordenadas quedan en este dispositivo."), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Eyebrow(s.t("LIVE ALERT CHECK", "CONSULTA DE ALERTAS EN VIVO"))
+        Text(s.t("StormReady sends your saved home address to OpenStreetMap’s Nominatim service to find coordinates, then asks the U.S. National Weather Service for active alerts. The alert snapshot and coordinates stay on this device.", "StormReady envía tu dirección de casa guardada a OpenStreetMap Nominatim para encontrar coordenadas y luego consulta al Servicio Meteorológico Nacional de EE. UU. las alertas activas. La instantánea y las coordenadas quedan en este dispositivo."), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
         OutlinedTextField(plan.homeAddress, { model.setHomeAddress(it) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(s.t("Home address, city, or postal code", "Dirección de casa, ciudad o código postal")) }, singleLine = true)
-        PrimaryAction(if (checking) "Checking…" else "Check this area", Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        PrimaryAction(if (checking) s.t("Checking…", "Revisando…") else s.t("Check this area", "Revisar esta zona"), Modifier.fillMaxWidth().padding(top = 8.dp)) {
           if (!checking) {
             checking = true
             message = ""
@@ -758,7 +759,7 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
                 is AlertCheck.Success -> {
                   model.saveAlertSnapshot(result.snapshot)
                   model.saveHomeLocation(query, result.snapshot.latitude, result.snapshot.longitude, "manual")
-                  message = if (result.snapshot.countryCode == "MX") "Mexico alert sources are listed below. Current in-app weather alerts are available for U.S. locations." else "Alert check complete."
+                  message = if (result.snapshot.countryCode == "MX") s.t("Mexico alert sources are listed below. Current in-app weather alerts are available for U.S. locations.", "Las fuentes de alertas de México están abajo. Las alertas del clima en la app están disponibles para ubicaciones de EE. UU.") else s.t("Alert check complete.", "Consulta de alertas completa.")
                 }
                 is AlertCheck.Failure -> { message = result.message; showingSavedCopy = snapshot != null }
               }
@@ -792,17 +793,17 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
         }
         if (message.isNotBlank()) Text(message, color = if (message.contains("unavailable", true) || message.contains("not found", true)) Danger else Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 7.dp))
         if (snapshot != null) {
-          val checked = java.time.Instant.ofEpochMilli(snapshot.checkedAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy · h:mm a"))
-          Text("${if (showingSavedCopy) "Saved offline check" else "Last checked"} · $checked", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
-          if (showingSavedCopy) Text("The saved copy may be outdated. Recheck when connected.", color = WarningInk, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+          val checked = s.dateTime(snapshot.checkedAt)
+          Text("${if (showingSavedCopy) s.t("Saved offline check", "Consulta guardada sin conexión") else s.t("Last checked", "Última consulta")} · $checked", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+          if (showingSavedCopy) Text(s.t("The saved copy may be outdated. Recheck when connected.", "La copia guardada puede estar desactualizada. Vuelve a consultar cuando tengas conexión."), color = WarningInk, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
         }
       }
       if (snapshot?.countryCode == "US") AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          Text("Nearby alerts", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-          Text(if (snapshot.alerts.isEmpty()) "NONE FOUND" else "${snapshot.alerts.size} ACTIVE", color = if (snapshot.alerts.isEmpty()) Muted else Danger, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+          Text(s.t("Nearby alerts", "Alertas cercanas"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+          Text(if (snapshot.alerts.isEmpty()) s.t("NONE FOUND", "NINGUNA") else s.t("${snapshot.alerts.size} ACTIVE", "${snapshot.alerts.size} ACTIVAS"), color = if (snapshot.alerts.isEmpty()) Muted else Danger, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
-        if (snapshot.alerts.isEmpty()) Text("No active alerts were returned for this location at the last check. Refresh and check local emergency management for current orders.", color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 7.dp))
+        if (snapshot.alerts.isEmpty()) Text(s.t("This location had no active alerts at the last check. Check again later and follow local emergency management for current orders.", "Esta ubicación no tenía alertas activas en la última consulta. Vuelve a revisar más tarde y sigue a gestión de emergencias local para las órdenes vigentes."), color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 7.dp))
         snapshot.alerts.forEach { alert ->
           Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
             HorizontalDivider(color = Line)
@@ -810,10 +811,10 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
             if (alert.headline.isNotBlank()) Text(alert.headline, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 3.dp))
             val meta = listOf(alert.severity, alert.urgency, alert.area, alert.sender).filter(String::isNotBlank).joinToString(" · ")
             if (meta.isNotBlank()) Text(meta, color = Muted, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 3.dp))
-            if (alert.ends.isNotBlank()) Text("Ends ${alert.ends}", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+            if (alert.ends.isNotBlank()) Text(s.t("Ends ${alert.ends}", "Termina ${alert.ends}"), color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
             if (alert.description.isNotBlank()) Text(alert.description, color = Ink, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
             if (alert.instruction.isNotBlank()) Text(alert.instruction, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
-            SecondaryAction("Open Weather.gov map", selected = false) {
+            SecondaryAction(s.t("Open Weather.gov map", "Abrir mapa de Weather.gov"), selected = false) {
               val uri = "https://forecast.weather.gov/MapClick.php?lat=${snapshot.latitude}&lon=${snapshot.longitude}".toUri()
               runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
             }
@@ -821,13 +822,19 @@ private fun UpdatesScreen(plan: Plan, model: StormReadyViewModel, modifier: Modi
         }
       }
       AppCard {
-        Eyebrow("OFFICIAL SOURCES")
-        Text("StormReady is not an alert authority. Follow current instructions from local emergency management.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-        listOf("Mexico Protección Civil" to "https://www.gob.mx/proteccioncivil", "Mexico weather service (SMN)" to "https://smn.conagua.gob.mx/es/", "Mexico risk atlas (CENAPRED)" to "https://www.atlasnacionalderiesgos.gob.mx/", "U.S. National Weather Service" to "https://www.weather.gov/", "Ready.gov" to "https://www.ready.gov/").forEach { (label, url) ->
+        Eyebrow(s.t("OFFICIAL SOURCES", "FUENTES OFICIALES"))
+        Text(s.t("StormReady is not an alert authority. Follow current instructions from local emergency management.", "StormReady no es una autoridad de alertas. Sigue las instrucciones vigentes de gestión de emergencias local."), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        listOf(
+          s.t("Mexico Protección Civil", "Protección Civil México") to "https://www.gob.mx/proteccioncivil",
+          s.t("Mexico weather service (SMN)", "Servicio meteorológico de México (SMN)") to "https://smn.conagua.gob.mx/es/",
+          s.t("Mexico risk atlas (CENAPRED)", "Atlas de riesgos de México (CENAPRED)") to "https://www.atlasnacionalderiesgos.gob.mx/",
+          s.t("U.S. National Weather Service", "Servicio Meteorológico Nacional de EE. UU.") to "https://www.weather.gov/",
+          "Ready.gov" to "https://www.ready.gov/",
+        ).forEach { (label, url) ->
           SecondaryAction("$label ↗", selected = false) { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url.toUri())) } }
         }
       }
-      AppCard { Text("An empty result is not a guarantee of safety. This app is not emergency dispatch. Call 911 for immediate danger and follow local instructions.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp) }
+      AppCard { Text(s.t("An empty result is not a guarantee of safety. This app is not emergency dispatch. Call 911 for immediate danger and follow local instructions.", "Un resultado vacío no garantiza seguridad. Esta app no es una central de emergencias. Llama al 911 si hay peligro inmediato y sigue las indicaciones locales."), color = Muted, fontSize = 11.sp, lineHeight = 16.sp) }
     }
   }
 }
@@ -873,7 +880,7 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
         val saved = withContext(Dispatchers.IO) {
           runCatching { context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(json.encodeToString(envelope)) } ?: error("Could not open file") }.isSuccess
         }
-        Toast.makeText(context, if (saved) "Plan exported" else "Could not save plan", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, if (saved) s.t("Plan exported", "Plan exportado") else s.t("Could not save plan", "No se pudo guardar el plan"), Toast.LENGTH_SHORT).show()
       }
     }
   }
@@ -886,7 +893,7 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
         }.getOrNull()
       }
       if (imported == null || imported.format != "stormready-android-plan" || imported.version != 1) {
-        Toast.makeText(context, "That file is not a supported Android StormReady plan", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, s.t("That file is not a supported Android StormReady plan", "Ese archivo no es un plan StormReady de Android compatible"), Toast.LENGTH_LONG).show()
       } else pendingImport = imported.plan
     }
   }
@@ -897,13 +904,13 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
     } else if (granted) {
       ReminderScheduler.enable(context)
       model.setRemindersEnabled(true)
-    } else Toast.makeText(context, "Notification permission was not granted", Toast.LENGTH_SHORT).show()
+    } else Toast.makeText(context, s.t("StormReady does not have notification permission", "StormReady no tiene permiso de notificaciones"), Toast.LENGTH_SHORT).show()
   }
 
   InformationScreen(
     modifier,
-    "SETTINGS",
-    "Your app",
+    s.t("SETTINGS", "AJUSTES"),
+    s.t("Your app", "Tu app"),
     headerAction = {
       IconButton(onClick = { open(Destination.Home) }) {
         Icon(
@@ -916,23 +923,23 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
     },
   ) {
     AppCard {
-      Eyebrow("APPEARANCE")
+      Eyebrow(s.t("APPEARANCE", "APARIENCIA"))
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SecondaryAction("Light", selected = !plan.darkTheme) { model.setDarkTheme(false) }
-        SecondaryAction("Dark", selected = plan.darkTheme) { model.setDarkTheme(true) }
+        SecondaryAction(s.t("Light", "Claro"), selected = !plan.darkTheme) { model.setDarkTheme(false) }
+        SecondaryAction(s.t("Dark", "Oscuro"), selected = plan.darkTheme) { model.setDarkTheme(true) }
       }
     }
     AppCard {
-      Eyebrow("LANGUAGE")
+      Eyebrow(s.t("LANGUAGE", "IDIOMA"))
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryAction("English", selected = plan.locale == "en") { model.setLocale("en") }
         SecondaryAction("Español", selected = plan.locale == "es") { model.setLocale("es") }
       }
-      Text("Plan saved locally on this device.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 9.dp))
+      Text(s.t("Plan saved locally on this device.", "Plan guardado localmente en este dispositivo."), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 9.dp))
     }
     AppCard {
-      Eyebrow("REMINDERS")
-      Text("Optional low priority nudges: a weekly checklist step and a monthly evacuation zone review.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+      Eyebrow(s.t("REMINDERS", "RECORDATORIOS"))
+      Text(s.t("Optional reminders: one checklist step each week and one evacuation zone review each month.", "Recordatorios opcionales: un paso de la lista cada semana y una revisión de la zona de evacuación cada mes."), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
       Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Checkbox(checked = plan.remindersEnabled, onCheckedChange = { enabled ->
           if (!enabled) {
@@ -945,7 +952,7 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
             model.setRemindersEnabled(true)
           }
         })
-        Text("Enable plan reminders", color = Ink, fontSize = 13.sp)
+        Text(s.t("Enable plan reminders", "Activar recordatorios del plan"), color = Ink, fontSize = 13.sp)
       }
       Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Checkbox(checked = plan.refillRemindersEnabled, onCheckedChange = { enabled ->
@@ -955,54 +962,54 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
             enableAfterPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
           } else model.setRefillRemindersEnabled(true)
         })
-        Text("Remind me about medication refills", color = Ink, fontSize = 13.sp)
+        Text(s.t("Remind me about medication refills", "Recordarme recargas de medicamentos"), color = Ink, fontSize = 13.sp)
       }
     }
     AppCard {
-      Eyebrow("PLAN TRANSFER")
-      Text("Files are shared using Android’s document provider. Medical and inventory details are excluded unless you include them.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+      Eyebrow(s.t("PLAN TRANSFER", "TRANSFERIR PLAN"))
+      Text(s.t("StormReady shares files through Android’s document provider. Medical and inventory details are left out unless you include them.", "StormReady comparte archivos con el selector de documentos de Android. Los datos médicos y el inventario se omiten salvo que los incluyas."), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(includeZone, { includeZone = it }); Text("Include evacuation zone", color = Ink, fontSize = 12.sp)
+        Checkbox(includeZone, { includeZone = it }); Text(s.t("Include evacuation zone", "Incluir zona de evacuación"), color = Ink, fontSize = 12.sp)
       }
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(includeMedical, { includeMedical = it }); Text("Include medical details", color = Ink, fontSize = 12.sp)
+        Checkbox(includeMedical, { includeMedical = it }); Text(s.t("Include medical details", "Incluir datos médicos"), color = Ink, fontSize = 12.sp)
       }
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(includeInventory, { includeInventory = it }); Text("Include inventory", color = Ink, fontSize = 12.sp)
+        Checkbox(includeInventory, { includeInventory = it }); Text(s.t("Include inventory", "Incluir inventario"), color = Ink, fontSize = 12.sp)
       }
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SecondaryAction("Export plan", selected = false) { writePlan.launch("stormready-plan-${System.currentTimeMillis()}.stormready-plan") }
-        SecondaryAction("Import plan", selected = false) { readPlan.launch(arrayOf("application/json", "application/*")) }
+        SecondaryAction(s.t("Export plan", "Exportar plan"), selected = false) { writePlan.launch("stormready-plan-${System.currentTimeMillis()}.stormready-plan") }
+        SecondaryAction(s.t("Import plan", "Importar plan"), selected = false) { readPlan.launch(arrayOf("application/json", "application/*")) }
       }
-      SecondaryAction("Transfer by QR", selected = false) { open(Destination.Qr) }
+      SecondaryAction(s.t("Transfer by QR", "Transferir por QR"), selected = false) { open(Destination.Qr) }
     }
     AppCard {
-      Eyebrow("PRIVACY")
-      Text("StormReady has no account. Your plan data stays on this device unless you export or share it.", color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
-      TextButton(onClick = { confirmClear = true }) { Text("Clear saved plan", color = Danger) }
+      Eyebrow(s.t("PRIVACY", "PRIVACIDAD"))
+      Text(s.t("StormReady has no account. Your plan data stays on this device unless you export or share it.", "StormReady no tiene cuenta. Tus datos del plan se quedan en este dispositivo salvo que los exportes o compartas."), color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
+      TextButton(onClick = { confirmClear = true }) { Text(s.t("Clear saved plan", "Borrar plan guardado"), color = Danger) }
     }
   }
 
   pendingImport?.let { imported ->
     AlertDialog(
       onDismissRequest = { pendingImport = null },
-      title = { Text("Replace this plan?") },
-      text = { Text("This file contains ${imported.people} household members, ${imported.tasks.size} checklist steps, and ${imported.goBags.size} go-bags. Medical details ${if (imported.medical == MedicalPlan()) "are not included" else "are included"}; inventory ${if (imported.inventory.isEmpty()) "is not included" else "is included"}. Importing replaces the plan currently saved on this device.") },
+      title = { Text(s.t("Replace this plan?", "¿Reemplazar este plan?")) },
+      text = { Text(s.t("This file contains ${imported.people} household members, ${imported.tasks.size} checklist steps, and ${imported.goBags.size} go-bags. Medical details ${if (imported.medical == MedicalPlan()) "are not included" else "are included"}; inventory ${if (imported.inventory.isEmpty()) "is not included" else "is included"}. Importing replaces the plan currently saved on this device.", "Este archivo contiene ${imported.people} personas del hogar, ${imported.tasks.size} pasos de la lista y ${imported.goBags.size} bolsas. Los datos médicos ${if (imported.medical == MedicalPlan()) "no están incluidos" else "están incluidos"}; el inventario ${if (imported.inventory.isEmpty()) "no está incluido" else "está incluido"}. Importar reemplaza el plan guardado actualmente en este dispositivo.")) },
       confirmButton = { TextButton(onClick = {
         scope.launch {
           deleteSavedMapFiles()
           model.replacePlan(imported)
           pendingImport = null
-          Toast.makeText(context, "Plan imported", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, s.t("Plan imported", "Plan importado"), Toast.LENGTH_SHORT).show()
         }
-      }) { Text("Replace plan") } },
-      dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } },
+      }) { Text(s.t("Replace plan", "Reemplazar plan")) } },
+      dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(s.t("Cancel", "Cancelar")) } },
     )
   }
   if (confirmClear) AlertDialog(
     onDismissRequest = { confirmClear = false },
-    title = { Text("Clear saved plan?") },
-    text = { Text("This removes the plan stored on this device and returns StormReady to setup.") },
+    title = { Text(s.t("Clear saved plan?", "¿Borrar el plan guardado?")) },
+    text = { Text(s.t("This removes the plan stored on this device and returns StormReady to setup.", "Esto borra el plan guardado en este dispositivo y devuelve StormReady a la configuración inicial.")) },
     confirmButton = { TextButton(onClick = {
       scope.launch {
         deleteSavedMapFiles()
@@ -1011,8 +1018,8 @@ private fun SettingsScreen(plan: Plan, model: StormReadyViewModel, modifier: Mod
         model.clearPlan()
         confirmClear = false
       }
-    }) { Text("Clear plan") } },
-    dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+    }) { Text(s.t("Clear plan", "Borrar plan")) } },
+    dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(s.t("Cancel", "Cancelar")) } },
   )
 }
 

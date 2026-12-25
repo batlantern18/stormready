@@ -112,7 +112,7 @@ internal fun ZoneAndShelterTools(
     when (val result = shelterResult) {
       is ShelterSearchResult.Failure -> Text(result.message, color = Danger, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
       is ShelterSearchResult.Success -> if (result.shelters.isEmpty()) {
-        Text(s.t("No shelter listings were returned within about 31 miles. Contact local emergency management.", "No se encontraron refugios en un radio de ~50 km. Contacta a protección civil local."), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(s.t("No shelter listings within about 31 miles. Contact local emergency management.", "No hay refugios en un radio de ~50 km. Contacta a protección civil local."), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
       }
       null -> Unit
     }

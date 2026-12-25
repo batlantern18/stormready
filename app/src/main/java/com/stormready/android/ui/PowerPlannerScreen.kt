@@ -69,7 +69,7 @@ fun PowerScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Mod
 
   Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
     Eyebrow(s.t("BACKUP POWER PLANNER", "PLANIFICADOR DE ENERGÍA DE RESPALDO"))
-    Text(s.t("Plan for the power you have", "Planifica con la energía que tienes"), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
+    Text(s.t("Estimate how long your power lasts", "Estima cuánto dura tu energía"), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
     Text(s.t("Estimate how long a battery or generator may run your essential devices, and decide what to run first.", "Estima cuánto tiempo una batería o generador puede alimentar tus equipos esenciales y decide qué encender primero."),
       color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp, bottom = 8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
@@ -302,7 +302,7 @@ private fun DeviceEditorDialog(plan: BackupPowerPlan, s: Strings, onCancel: () -
             })
             Column(Modifier.weight(1f)) {
               Text(item.name, color = Ink, fontSize = 13.sp)
-              Text("${PowerCalculator.formatWatts(item.watts)} · ${s.t("priority", "prioridad")} ${item.priority} · ${s.t("Typical value — check your device label.", "Valor típico — revisa la etiqueta del equipo.")}", color = Muted, fontSize = 10.sp)
+              Text("${PowerCalculator.formatWatts(item.watts)} · ${s.t("priority", "prioridad")} ${item.priority} · ${s.t("Typical value. Check your device label.", "Valor típico. Revisa la etiqueta del equipo.")}", color = Muted, fontSize = 10.sp)
             }
           }
         }

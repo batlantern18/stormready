@@ -89,7 +89,7 @@ fun QrTransferScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier 
   var mode by remember { mutableStateOf("send") }
   Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
     Eyebrow(s.t("PLAN TRANSFER BY QR", "TRANSFERENCIA POR QR"))
-    Text(s.t("Share without a file", "Comparte sin archivo"), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    Text(s.t("Send a plan by QR", "Envía un plan por QR"), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
     Text(s.t("Show numbered QR frames on one phone and scan them on the other.", "Muestra los códigos QR numerados en un teléfono y escanea en el otro."),
       color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -165,7 +165,7 @@ private fun SendQrPanel(plan: Plan, s: Strings) {
               })
             }
           }
-          Text(s.t("Keep the screen on and let the receiving phone scan through all frames.", "Mantén la pantalla encendida y deja que el otro teléfono escanee todos los marcos."),
+          Text(s.t("Keep this screen on while the other phone scans every frame.", "Mantén esta pantalla encendida mientras el otro teléfono escanea todos los marcos."),
             color = Muted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 8.dp))
         } else CircularProgressIndicator(Modifier.size(24.dp), color = Ink, strokeWidth = 2.dp)
       }

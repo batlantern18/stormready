@@ -314,7 +314,7 @@ fun MapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modif
     if (busy) return
     val origin = currentLocation
     if (origin == null) {
-      error = s.t("Use your location before starting a route so directions begin from where you are.", "Usa tu ubicación antes de iniciar una ruta para que las indicaciones comiencen donde estás.")
+      error = s.t("Tap My location before starting a route. Directions then begin from where you are.", "Toca Mi ubicación antes de iniciar una ruta. Así las indicaciones empiezan donde estás.")
       return
     }
     busy = true
@@ -368,7 +368,7 @@ fun MapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modif
           activeStep = 0
           offRoute = false
           remainingMeters = foundRoute.distance
-          status = if (online) s.t("Online route shown for guidance. No offline road data was added.", "Se muestra una ruta en línea para la guía. No se agregaron carreteras sin conexión.")
+          status = if (online) s.t("Showing an online route for guidance. No offline road data was added.", "Se muestra una ruta en línea para la guía. No se agregaron carreteras sin conexión.")
               else s.t("Offline route ready. Turn-by-turn guidance started.", "Ruta sin conexión lista. Guía paso a paso iniciada.")
         }.onFailure { failure ->
           error = failure.message ?: s.t("Could not calculate a route.", "No se pudo calcular la ruta.")
@@ -439,7 +439,7 @@ fun MapScreen(plan: Plan, model: StormReadyViewModel, modifier: Modifier = Modif
     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
       Column(Modifier.weight(1f)) {
         Eyebrow(s.t("OFFLINE MAP & GUIDANCE", "MAPA SIN CONEXIÓN Y GUÍA"))
-        Text(s.t("Find your way without signal", "Encuentra tu camino sin señal"), color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(s.t("Plan routes without a connection", "Planifica rutas sin conexión"), color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
       }
       TextButton(onClick = { requestLocation() }) {
         Text(s.t("My location", "Mi ubicación"), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

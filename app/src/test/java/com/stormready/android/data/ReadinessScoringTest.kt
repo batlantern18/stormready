@@ -39,7 +39,7 @@ class ReadinessScoringTest {
     val summary = readinessSummary(completePlan(), now)
     assertEquals(100, summary.total)
     assertEquals("ready", summary.band)
-    assertEquals("Your plan is complete and current. Keep it fresh.", summary.copy)
+    assertEquals("Your plan is complete and current.", summary.copy)
     assertTrue(summary.topGaps.isEmpty())
     assertEquals(8, summary.factors.size)
     assertEquals(1.0, factor(summary, "checklist").earned, 1e-9)

@@ -141,17 +141,9 @@ private fun LanguageStep(plan: Plan, model: StormReadyViewModel, next: () -> Uni
   val s = LocalStrings.current
   StepPage(
     eyebrow = s.t("WELCOME", "BIENVENIDA"),
-    title = s.t("Your household decides the language", "Su familia decide el idioma"),
+    title = s.t("Choose your language", "Elige tu idioma"),
     subtitle = s.t("One tap now; change it later in Settings → Language.", "Toca una vez ahora; cámbialo después en Ajustes → Idioma."),
-    footer = {
-      Text(
-        s.t("You can always switch in Settings → Language.", "Siempre puedes cambiarlo en Ajustes → Idioma."),
-        color = Muted,
-        fontSize = 12.sp,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-      )
-    },
+    footer = {},
   ) {
     AppCard {
       Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -162,7 +154,7 @@ private fun LanguageStep(plan: Plan, model: StormReadyViewModel, next: () -> Uni
         Text(s.t("SAVED ON DEVICE", "GUARDADO EN EL DISPOSITIVO"), color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
       }
       Text(
-        s.t("This one appears once because the phone is set to Spanish. Everything else keeps working the same way.", "Esta pantalla aparece una vez porque el teléfono está en español. Todo lo demás sigue funcionando igual."),
+        s.t("This step appears because your phone is set to Spanish. Both languages work the same way.", "Este paso aparece porque tu teléfono está en español. Ambos idiomas funcionan igual."),
         color = Muted,
         fontSize = 13.sp,
         lineHeight = 18.sp,
@@ -232,7 +224,7 @@ private fun HouseholdStep(plan: Plan, model: StormReadyViewModel, back: () -> Un
       )
       CounterRow(s.t("Days of supplies", "Días de suministros"), plan.days, 7, 30) { model.setHousehold(days = it) }
       Text(
-        s.t("Seven days is the shortest planning horizon in StormReady.", "Siete días es el horizonte de planificación mínimo en StormReady."),
+        s.t("StormReady starts at seven days.", "StormReady empieza en siete días."),
         color = Muted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 8.dp),
       )
       OnboardingField(
@@ -256,7 +248,7 @@ private fun HouseholdStep(plan: Plan, model: StormReadyViewModel, back: () -> Un
       if (plan.pets) CounterRow(s.t("Number of pets", "Número de mascotas"), plan.petCount, 1, 20) { model.setHousehold(petCount = it) }
       ToggleRow(
         title = s.t("We have access to a vehicle", "Tenemos acceso a un vehículo"),
-        detail = s.t("Used to personalize your checklist.", "Se usa para personalizar tu lista."),
+        detail = s.t("StormReady uses this to personalize your checklist.", "StormReady usa esto para personalizar tu lista."),
         checked = plan.hasVehicle,
       ) { model.setHousehold(hasVehicle = it) }
       ToggleRow(
@@ -275,7 +267,7 @@ private fun HouseholdStep(plan: Plan, model: StormReadyViewModel, back: () -> Un
       color = Muted, fontSize = 12.sp, lineHeight = 17.sp,
     )
     Text(
-      s.t("Water guidance uses a planning baseline of one gallon per person per day.", "La guía de agua usa una base de planificación de un galón por persona por día."),
+      s.t("Water guidance assumes one gallon per person per day.", "La guía de agua supone un galón por persona por día."),
       color = Muted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp),
     )
   }
@@ -385,7 +377,7 @@ private fun ZoneStep(plan: Plan, model: StormReadyViewModel, back: () -> Unit, n
 
   StepPage(
     eyebrow = s.t("Evacuation zone", "Zona de evacuación"),
-    title = s.t("Know your zone before you need it.", "Conoce tu zona antes de necesitarla."),
+    title = s.t("Add your evacuation zone", "Añade tu zona de evacuación"),
     subtitle = s.t("Florida addresses can be checked automatically. Everywhere else, enter what your local emergency authority publishes.", "Las direcciones de Florida se pueden verificar automáticamente. En otros lugares, ingresa lo que publique tu autoridad de emergencias local."),
     footer = {
       PrimaryAction(
@@ -421,7 +413,7 @@ private fun ZoneStep(plan: Plan, model: StormReadyViewModel, back: () -> Unit, n
         if (locationMessage.isNotBlank()) Text(locationMessage, color = Muted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
       } else {
         Text(
-          s.t("No home location saved. You skipped the location step. You can enter your zone below now and add the location later from Home.", "No hay ubicación de casa guardada. Omitiste el paso de ubicación. Puedes ingresar tu zona abajo ahora y añadir la ubicación después desde Inicio."),
+          s.t("No home location saved. Enter your zone below, or add the location later from Home.", "No hay ubicación de casa guardada. Ingresa tu zona abajo o añade la ubicación después desde Inicio."),
           color = Muted, fontSize = 12.sp, lineHeight = 17.sp,
         )
       }
@@ -463,7 +455,7 @@ private fun ZoneStep(plan: Plan, model: StormReadyViewModel, back: () -> Unit, n
         error = errors["sourceUrl"],
       ) { sourceUrl = it }
       Text(
-        s.t("Saving records today as the verification date. StormReady will remind you when the zone is more than 90 days old.", "Al guardar se registra hoy como fecha de verificación. StormReady te recordará cuando la zona tenga más de 90 días."),
+        s.t("StormReady records today as the verification date and reminds you when the zone is more than 90 days old.", "StormReady registra hoy como fecha de verificación y te recuerda cuando la zona tenga más de 90 días."),
         color = Muted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 8.dp),
       )
     }
@@ -504,7 +496,7 @@ private fun DoneStep(plan: Plan, onFinish: (Destination) -> Unit) {
   val zone = onboardingZoneSummary(plan, s)
   StepPage(
     eyebrow = s.t("Your starting point", "Tu punto de partida"),
-    title = s.t("Your plan is ready to keep.", "Tu plan está listo para guardar."),
+    title = s.t("Your plan is ready.", "Tu plan está listo."),
     subtitle = s.t("Nothing here is final. Update the household, kit, and zone whenever your situation changes.", "Nada aquí es definitivo. Actualiza el hogar, el kit y la zona cuando cambie tu situación."),
     footer = {
       PrimaryAction(s.t("Open my plan", "Abrir mi plan")) { onFinish(Destination.Prepare) }
@@ -554,14 +546,14 @@ private fun DoneStep(plan: Plan, onFinish: (Destination) -> Unit) {
       HorizontalDivider(color = Line)
       SummaryRow(
         label = s.t("Preparedness checklist", "Lista de preparación"),
-        detail = s.t("Small steps, saved automatically", "Pasos pequeños, guardados automáticamente"),
+        detail = s.t("Saved automatically as you go", "Se guardan automáticamente"),
         value = "$done / ${tasks.size}",
       )
     }
     AppCard {
       Text(s.t("What happens next", "Qué sigue"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
       Text(
-        s.t("Open Prepare to review your kit and checklist. Use Prepare to check your evacuation zone and nearby shelters. Settings has optional, off-by-default reminders.", "Abre Preparar para revisar tu kit y tu lista. Usa Preparar para consultar tu zona de evacuación y refugios cercanos. Ajustes tiene recordatorios opcionales, desactivados por defecto."),
+        s.t("Open Prepare to review your kit and checklist, check your evacuation zone, and find nearby shelters. Settings has optional reminders, off by default.", "Abre Preparar para revisar tu kit y tu lista, consultar tu zona de evacuación y ver refugios cercanos. Ajustes tiene recordatorios opcionales, desactivados por defecto."),
         color = Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 5.dp),
       )
       Text(

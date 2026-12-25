@@ -10,7 +10,7 @@ class StringsTest {
     assertEquals("English", s.t("English", "Español"))
     assertEquals("United States", s.countryName("US"))
     assertEquals("Official state lookup", s.confidence(ZoneConfidence.AUTHORITATIVE))
-    assertEquals("Community-mapped — verify locally", s.confidence(ZoneConfidence.COMMUNITY))
+    assertEquals("Community-mapped. Verify locally", s.confidence(ZoneConfidence.COMMUNITY))
     assertEquals("Enter it yourself", s.confidence(ZoneConfidence.MANUAL_ONLY))
   }
 

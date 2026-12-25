@@ -69,7 +69,7 @@ internal fun HomeLocationEditor(plan: Plan, model: StormReadyViewModel) {
 
   val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
     if (granted.values.any { it }) scope.launch { fetchDeviceLocation() }
-    else error = s.t("Location permission was not granted. You can still type an address.", "No se concedió permiso de ubicación. Aún puedes escribir una dirección.")
+    else error = s.t("You did not grant location permission. You can still type an address.", "No diste permiso de ubicación. Aún puedes escribir una dirección.")
   }
 
   fun useMyLocation() {

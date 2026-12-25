@@ -23,7 +23,7 @@ class Strings(val locale: String) {
 
   fun confidence(confidence: ZoneConfidence): String = when (confidence) {
     ZoneConfidence.AUTHORITATIVE -> t("Official state lookup", "Consulta oficial estatal")
-    ZoneConfidence.COMMUNITY -> t("Community-mapped — verify locally", "Mapeado por la comunidad — verifica localmente")
+    ZoneConfidence.COMMUNITY -> t("Community-mapped. Verify locally", "Mapeado por la comunidad. Verifica localmente")
     ZoneConfidence.MANUAL_ONLY -> t("Enter it yourself", "Ingrésalo tú mismo")
   }
 
